@@ -1,0 +1,53 @@
+{
+    "name": "@etiquetar/etiquetar-semver",
+    "version": "0.0.0",
+    "description": "A configurable Semantic Versioning CLI tool.",
+    "type": "module",
+    "main": "./dist/index.mjs",
+    "types": "./dist/index.d.mts",
+    "bin": {
+        "etiquetar-semver": "./dist/cli.mjs"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.mts",
+            "import": "./dist/index.mjs"
+        }
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "dev": "tsdown src/index.ts src/cli.ts --format esm --dts --watch",
+        "build": "tsdown src/index.ts src/cli.ts --format esm --dts",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run --passWithNoTests",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage",
+        "format": "biome format --write .",
+        "format:check": "biome format .",
+        "lint": "biome lint .",
+        "lint:fix": "biome lint --write .",
+        "standardize": "biome check --write .",
+        "check": "biome ci .",
+        "publint": "publint",
+        "attw": "attw --pack",
+        "prepublishOnly": "npm run typecheck && npm test && npm run check && npm run build && npm run publint"
+    },
+    "license": "MIT",
+    "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@biomejs/biome": "^2.6.10",
+        "@vitest/coverage-v8": "^5.1.2",
+        "publint": "^0.3.25",
+        "tsdown": "^0.23.9",
+        "typescript": "^6.0.3",
+        "vitest": "^5.1.2"
+    },
+    "allowScripts": {
+        "esbuild@0.28.2": true
+    }
+}
