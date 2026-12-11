@@ -2,19 +2,20 @@
 
 ## Auto-fix and checks
 
-`.github/workflows/autofix.yml` runs on every branch push, in order: tests,
-`npm run format`, `npm run lint:fix`, `npm run standardize`, typecheck, build
-and `publint`. If any tracked file changed, it commits the result as
+`.github/workflows/autofix.yml` runs on every branch push. `npm run standardize`
+applies Biome's format, lint and import fixes; then typecheck, lint and tests
+verify the result. If any tracked file changed, the workflow commits it as
 `chore: apply automated fixes [skip ci]`. The `[skip ci]` marker stops the
 commit from triggering the workflow again.
 
 ## Release
 
-`.github/workflows/release.yml` runs when a tag such as `v0.2.0` is pushed. It
-checks that the tag matches the version in `package.json`, runs the same
-verification, creates a GitHub release with generated notes, and publishes to
-npm with the `NPM_TOKEN` repository secret. The version must not already exist
-on npm.
+`.github/workflows/release.yaml` runs when a tag such as `v0.2.0` is pushed.
+It checks that the tag matches the version in `package.json`, publishes to npm
+with provenance via trusted publishing (no npm token in the repository), and
+creates a GitHub release with generated notes. `npm publish` runs the script
+`prepublishOnly`, which already does typecheck, tests, Biome checks, build and
+`publint`. The version must not already exist on npm.
 
 ### When to release
 
@@ -32,7 +33,8 @@ every commit. Pick the bump from what changed:
 2. Merge the PR into `main` and pull it locally.
 3. Tag the merge commit and push the tag:
    `git tag -a vX.Y.Z -m "vX.Y.Z"` then `git push origin vX.Y.Z`.
-4. The workflow creates the GitHub release and publishes the npm package.
+4. The workflow publishes the npm package and creates the GitHub release.
 
-`package.json` must hold the same version as the tag, and the token in
-`NPM_TOKEN` needs publish rights for the `@etiquetar` scope.
+`package.json` must hold the same version as the tag. The npm trusted publisher
+must be configured for the `etiquetar/etiquetar-semver` repository and the
+`release.yaml` workflow file.
