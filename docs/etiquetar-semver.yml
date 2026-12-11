@@ -1,7 +1,8 @@
 # Configuration for @etiquetar/etiquetar-semver.
 # In code: loadYamlConfig(source) parses this file and sends `version` to
-# loadConfig(), which is optional; readVersion(string) and the get* accessors
-# fall back to the built-in default when nothing was loaded.
+# loadConfig(); loadJsonConfig and loadTomlConfig do the same for JSON and TOML.
+# loadConfig() is optional; readVersion(string) and the get* accessors fall back
+# to the built-in default when nothing was loaded.
 
 version:
     # Base format, used to read and write the core version.

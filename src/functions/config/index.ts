@@ -5,3 +5,4 @@ export * from "./readConfig.js";
 export * from "./resetConfig.js";
 export * from "./yaml.js";
 export * from "./json.js";
+export * from "./toml.js";
