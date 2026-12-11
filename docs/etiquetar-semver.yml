@@ -6,8 +6,9 @@
 
 version:
     # Base format, used to read and write the core version.
-    # Must contain {major}, {minor} and {patch} once each, joined by literal
-    # text (no letters or numbers; "_" is allowed).
+    # May contain any non-empty subset of {major}, {minor} and {patch}, each at
+    # most once, joined by literal text (no letters or numbers; "_" is allowed).
+    # Missing components are read as zero. formatTags() lists the present ones.
     # Its result becomes {version} below. Fallback: "{major}.{minor}.{patch}".
     format: "{major}.{minor}.{patch}"
 

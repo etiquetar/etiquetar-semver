@@ -25,7 +25,7 @@ export interface FormatPart {
 }
 
 export interface ParsedFormat {
-    /** Tag parts in template order: major, minor and patch. */
+    /** Tags present in the template, in template order. */
     parts: FormatPart[];
     /** Literal text after the last tag, kept on every rendering. */
     suffix: string;
@@ -67,12 +67,19 @@ const baseFormatInputSchema = z
             return;
         }
 
+        if (info.placeholders.length === 0) {
+            ctx.addIssue({
+                code: "custom",
+                message: "format must contain at least one of {major}, {minor} or {patch}",
+            });
+        }
+
         for (const tag of BASE_TAGS) {
             const count = info.placeholders.filter((name) => name === tag).length;
-            if (count !== 1) {
+            if (count > 1) {
                 ctx.addIssue({
                     code: "custom",
-                    message: `format must contain '{${tag}}' exactly once, found ${count}`,
+                    message: `format must contain '{${tag}}' at most once, found ${count}`,
                 });
             }
         }

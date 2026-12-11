@@ -50,12 +50,18 @@ describe("versionConfigSchema", () => {
         );
     });
 
-    it("rejects a format missing one of the three base tags", () => {
-        const result = versionConfigSchema.safeParse({ format: "{major}.{minor}" });
+    it("accepts a format with only some of the base tags", () => {
+        const parsed = versionConfigSchema.parse({ format: "{major}.{minor}" });
+
+        expect(parsed.format.parts.map((part) => part.tag)).toEqual(["major", "minor"]);
+    });
+
+    it("rejects a format with no base tags", () => {
+        const result = versionConfigSchema.safeParse({ format: "release" });
 
         expect(result.success).toBe(false);
         if (!result.success) {
-            expect(messages(result.error.issues)).toContain("'{patch}' exactly once");
+            expect(messages(result.error.issues)).toContain("at least one of {major}");
         }
     });
 
@@ -64,7 +70,7 @@ describe("versionConfigSchema", () => {
 
         expect(result.success).toBe(false);
         if (!result.success) {
-            expect(messages(result.error.issues)).toContain("'{major}' exactly once");
+            expect(messages(result.error.issues)).toContain("'{major}' at most once");
         }
     });
 
