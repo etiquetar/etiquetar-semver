@@ -1,0 +1,53 @@
+name: Auto-fix and checks
+
+# Runs on every branch push. Fixes are committed back with [skip ci] so the
+# workflow does not trigger itself in an infinite loop.
+
+on:
+    push:
+        branches:
+            - "**"
+
+concurrency:
+    group: autofix-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: write
+
+jobs:
+    autofix:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Install dependencies
+              run: npm ci
+            - name: Run tests
+              run: npm test
+            - name: Format
+              run: npm run format
+            - name: Lint with automatic fixes
+              run: npm run lint:fix
+            - name: Apply remaining Biome fixes
+              run: npm run standardize
+            - name: Typecheck
+              run: npm run typecheck
+            - name: Build
+              run: npm run build
+            - name: Check the package
+              run: npm run publint
+            - name: Commit fixes when files changed
+              run: |
+                  if [ -z "$(git status --porcelain)" ]; then
+                    echo "No changes to commit"
+                    exit 0
+                  fi
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add -A
+                  git commit -m "chore: apply automated fixes [skip ci]"
+                  git push
