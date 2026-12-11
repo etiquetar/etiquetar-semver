@@ -22,14 +22,14 @@ jobs:
             contents: write # push formatting commits to the PR branch
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
               with:
                   # PR runs use the PR branch so the formatting commit updates
                   # the open PR instead of creating a detached HEAD commit.
                   ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || github.sha }}
 
             - name: Set up Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v6
               with:
                   node-version: 22
                   cache: npm
