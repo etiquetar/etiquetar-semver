@@ -1,14 +1,12 @@
-name: Quality and publish
+name: Publish
 
-# A single job runs every check once, then publishes only when the exact
-# version from package.json is not yet on npm. The default branch is protected
-# by a ruleset that requires a Pull Request, so formatting changes are committed
-# to a short-lived branch and proposed via PR instead of being pushed directly.
+# Runs when a PR is merged into the default branch (or manually on main).
+# Only the build needed for packaging, the npm publish and the GitHub release
+# happen here; all quality checks live in quality.yml.
 
 on:
-    push:
-        branches:
-            - main
+    pull_request:
+        types: [closed]
     workflow_dispatch:
 
 concurrency:
@@ -19,83 +17,28 @@ permissions: {}
 
 jobs:
     publish:
-        name: Quality and publish
+        if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main')
         runs-on: ubuntu-latest
         permissions:
-            contents: write # push the formatting branch (never the default branch)
-            pull-requests: write # open the formatting PR
+            contents: write # create the git tag and GitHub release
             id-token: write # npm trusted publishing (OIDC)
         steps:
             - name: Checkout
               uses: actions/checkout@v4
+              with:
+                  ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
 
             - name: Set up Node.js
               uses: actions/setup-node@v4
               with:
                   node-version: 22
                   registry-url: https://registry.npmjs.org
-                  cache: npm
 
             - name: Install dependencies
               run: npm ci
 
-            - name: Format
-              run: npm run format
-
-            - name: Record files changed by formatting
-              run: git diff --name-only -z > /tmp/format-changes
-
-            - name: Lint
-              run: npm run lint
-
-            - name: Typecheck
-              run: npm run typecheck
-
-            - name: Test
-              run: npm test
-
-            - name: Build
+            - name: Build package
               run: npm run build
-
-            - name: Validate package
-              run: npm run publint
-
-            - name: Inspect package contents
-              run: npm pack --dry-run
-
-            - name: Propose formatting changes
-              env:
-                  GH_TOKEN: ${{ github.token }}
-              run: |
-                  set -euo pipefail
-                  # Only paths touched by `npm run format` may be committed;
-                  # later steps must not leak their changes into this commit.
-                  mapfile -d '' -t files < /tmp/format-changes
-                  if [ "${#files[@]}" -eq 0 ] || git diff --quiet -- "${files[@]}"; then
-                    echo "No formatting changes to propose."
-                    exit 0
-                  fi
-
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git add -u -- "${files[@]}"
-                  if git diff --cached --quiet; then
-                    echo "No tracked formatting changes to commit."
-                    exit 0
-                  fi
-                  git commit -m "style: apply automated formatting"
-
-                  # The ruleset on the default branch requires a PR and squash
-                  # merges with no bypass actors, so push a unique side branch.
-                  # The workflow only triggers on main pushes and manual runs,
-                  # therefore this push cannot start another run.
-                  branch="ci/auto-format-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-                  git push origin "HEAD:refs/heads/$branch"
-                  gh pr create \
-                    --base "$GITHUB_REF_NAME" \
-                    --head "$branch" \
-                    --title "style: apply automated formatting" \
-                    --body "Automated formatting from the quality workflow. Merge with squash to keep the protected branch history linear."
 
             - name: Determine dist-tag
               id: dist-tag
@@ -126,7 +69,7 @@ jobs:
                   name="$(node -p "require('./package.json').name")"
                   version="$(node -p "require('./package.json').version")"
                   if npm view "$name@$version" version >/tmp/npm-view.out 2>/tmp/npm-view.err; then
-                    echo "Version $version of $name is already published; skipping publish."
+                    echo "Version $version of $name is already published; skipping publish and release."
                     echo "publish=false" >> "$GITHUB_OUTPUT"
                     exit 0
                   fi
@@ -148,3 +91,28 @@ jobs:
               # Node 22 ships npm 10, which cannot do OIDC trusted publishing;
               # npm 11 is used only for the publish command (not for install).
               run: npx --yes npm@11 publish --provenance --access public --ignore-scripts --tag "$DIST_TAG"
+
+            - name: Create GitHub release
+              if: steps.npm-version.outputs.publish == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  version="$(node -p "require('./package.json').version")"
+                  tag="v$version"
+
+                  set +e
+                  git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>/tmp/lsremote.err
+                  code=$?
+                  set -e
+                  if [ "$code" -eq 0 ]; then
+                    echo "Tag $tag already exists; skipping the GitHub release."
+                    exit 0
+                  fi
+                  if [ "$code" -ne 2 ]; then
+                    echo "Failed to check whether tag $tag exists:" >&2
+                    cat /tmp/lsremote.err >&2
+                    exit 1
+                  fi
+
+                  gh release create "$tag" --title "$tag" --generate-notes --target "$GITHUB_SHA"
