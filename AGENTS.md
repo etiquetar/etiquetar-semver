@@ -26,9 +26,9 @@
 
 - Read the open issues before starting non-trivial work and create one when the
   work is not tracked yet.
-- Every issue carries labels describing the change area (`area:cli`,
-  `area:config`, `area:mapper`, `area:format`) and its possible impact:
-  `impact:breaking` (major), `impact:feature` (minor) or `impact:fix` (patch).
+- Every issue carries labels for its area (`cli`, `config`, `mapper`, `format`)
+  and its possible impact (`breaking` for major, `feature` for minor, `fix` for
+  patch).
 - Keep the issue list current: close finished issues, update descriptions and
   link pull requests to the issues they implement.
 - Choose the version bump of a pull request from the impact label of its issue.
