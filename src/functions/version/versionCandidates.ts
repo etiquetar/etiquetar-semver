@@ -1,0 +1,30 @@
+import type { VersionConfig } from "../../types/config/index.js";
+import { coreTemplates } from "./coreTemplates.js";
+import { templateMatcher } from "./templateMatcher.js";
+
+export interface VersionCandidate {
+    template: string;
+    format?: string;
+    regex: RegExp;
+}
+
+/** All matchers, longest format first so the most specific one wins. */
+export function versionCandidates(config: VersionConfig): VersionCandidate[] {
+    const named = Object.entries(config.formats ?? {}).sort((a, b) => b[1].length - a[1].length);
+    const found: VersionCandidate[] = [];
+
+    const add = (template: string, format?: string): void => {
+        if (found.some((candidate) => candidate.template === template)) {
+            return;
+        }
+        found.push({ template, format, regex: templateMatcher(template) });
+    };
+
+    for (const base of coreTemplates(config)) {
+        add(base);
+        for (const [format, template] of named) {
+            add(template.replaceAll("{version}", base), format);
+        }
+    }
+    return found;
+}
