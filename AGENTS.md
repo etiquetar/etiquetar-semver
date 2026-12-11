@@ -22,6 +22,18 @@
 - Types and schemas stay in `src/types/`: they describe data, not behavior.
 - Tests sit next to the feature they cover: `feature.ts` → `feature.test.ts`.
 
+## Issues and planning
+
+- Read the open issues before starting non-trivial work and create one when the
+  work is not tracked yet.
+- Every issue carries an area label (`area:cli`, `area:config`, `area:mapper`,
+  `area:format`) and an impact label: `impact:breaking` (major),
+  `impact:feature` (minor) or `impact:fix` (patch). Use `target:1.0.0` for work
+  planned for that release.
+- Keep the issue list current: close finished issues, update descriptions and
+  link pull requests to the issues they implement.
+- Choose the version bump of a pull request from the impact label of its issue.
+
 ## One function per module
 
 - Every named function gets its own file with its own JSDoc, including internal
