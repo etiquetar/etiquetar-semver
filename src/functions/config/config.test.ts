@@ -4,6 +4,7 @@ import {
     getFormat,
     getFormats,
     getHide,
+    formatTags,
     getVisibleParts,
     loadConfig,
     resetConfig,
@@ -68,6 +69,12 @@ describe("loadConfig and the accessors", () => {
         loadConfig(rawConfig);
         resetConfig();
         expect(getConfig()).toEqual({ format: defaultFormat });
+    });
+
+    it("lists the base tags present in the format", () => {
+        loadConfig({ format: "{major}-{patch}!" });
+
+        expect(formatTags()).toEqual(["major", "patch"]);
     });
 
     it("rejects invalid input", () => {

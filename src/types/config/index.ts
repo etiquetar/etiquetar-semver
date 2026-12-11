@@ -21,10 +21,11 @@ export * from "./template.js";
  *
  * - `format` has a fallback but is always present after parsing. The input is
  *   a string; it is stored as connected separator+tag parts (see format.ts).
- *   It must contain `{major}`, `{minor}` and `{patch}` exactly once. Adjacent
- *   markers need a separator made of literal text with no letters or numbers;
- *   `_` is allowed. `{version}` and `{code}` cannot be used here: `{version}`
- *   is what this template produces.
+ *   It may contain any non-empty subset of `{major}`, `{minor}` and `{patch}`;
+ *   missing components are read as zero. Each tag appears at most once.
+ *   Adjacent markers need a separator made of literal text with no letters or
+ *   numbers; `_` is allowed. `{version}` and `{code}` cannot be used here:
+ *   `{version}` is what this template produces.
  * - `formats` has no fallback: absent when the user does not define it. Its
  *   values may consume `{version}`, `{major}`, `{minor}`, `{patch}` and
  *   `{code}` but define no variable of their own. A format name becomes the

@@ -61,6 +61,29 @@ describe("readVersion", () => {
         expect(readVersion("v1_2.3!")).toEqual({ major: 1, minor: 2, patch: 3 });
     });
 
+    it("reads partial formats, treating absent components as zero", () => {
+        loadConfig({ format: "{major}.{minor}" });
+        expect(readVersion("1.2")).toEqual({ major: 1, minor: 2, patch: 0 });
+
+        loadConfig({ format: "{major}" });
+        expect(readVersion("1")).toEqual({ major: 1, minor: 0, patch: 0 });
+
+        loadConfig({ format: "{patch}" });
+        expect(readVersion("7")).toEqual({ major: 0, minor: 0, patch: 7 });
+    });
+
+    it("reads a named format built on a partial core", () => {
+        loadConfig({ format: "{major}.{minor}", formats: { alpha: "{version}-alpha.{code}" } });
+
+        expect(readVersion("1.2-alpha.3")).toEqual({
+            major: 1,
+            minor: 2,
+            patch: 0,
+            format: "alpha",
+            code: 3,
+        });
+    });
+
     it("prefers the longest matching named format", () => {
         loadConfig({
             formats: {
