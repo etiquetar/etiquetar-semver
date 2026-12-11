@@ -1,2 +1,1 @@
-export * from "./getConfig.js";
-export * from "./loadConfig.js";
+export * from "./config/index.js";

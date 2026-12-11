@@ -15,20 +15,22 @@ const rawConfig = {
     hide: "patch",
 };
 
+const defaultFormat = {
+    parts: [
+        { tag: "major", separator: "" },
+        { tag: "minor", separator: "." },
+        { tag: "patch", separator: "." },
+    ],
+    suffix: "",
+};
+
 describe("loadConfig and the accessors", () => {
     beforeEach(() => resetConfig());
 
     it("applies defaults and splits format when no input is given", () => {
         const config = loadConfig();
 
-        expect(config.format).toEqual({
-            parts: [
-                { tag: "major", separator: "" },
-                { tag: "minor", separator: "." },
-                { tag: "patch", separator: "." },
-            ],
-            suffix: "",
-        });
+        expect(config.format).toEqual(defaultFormat);
         expect(config.formats).toBeUndefined();
         expect(config.hide).toBeUndefined();
     });
@@ -57,12 +59,15 @@ describe("loadConfig and the accessors", () => {
         expect(getVisibleParts()).toHaveLength(3);
     });
 
-    it("throws before loading and after a reset", () => {
-        expect(() => getConfig()).toThrow("Call loadConfig() first");
+    it("uses the built-in default before loading and after a reset", () => {
+        expect(getConfig()).toEqual({ format: defaultFormat });
+        expect(getFormat()).toEqual(defaultFormat);
+        expect(getFormats()).toBeUndefined();
+        expect(getHide()).toBeUndefined();
 
-        loadConfig();
+        loadConfig(rawConfig);
         resetConfig();
-        expect(() => getHide()).toThrow("Call loadConfig() first");
+        expect(getConfig()).toEqual({ format: defaultFormat });
     });
 
     it("rejects invalid input", () => {
