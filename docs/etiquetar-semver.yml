@@ -1,4 +1,5 @@
 # Configuration for @etiquetar/etiquetar-semver.
+# CLI: etiquetar --config/-c <path> --major|--minor|--patch <version>
 # In code: loadYamlConfig(source) parses this file and sends `version` to
 # loadConfig(); loadJsonConfig and loadTomlConfig do the same for JSON and TOML.
 # loadConfig() is optional; readVersion(string) and the get* accessors fall back
