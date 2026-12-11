@@ -4,3 +4,4 @@ export * from "./loadConfig.js";
 export * from "./readConfig.js";
 export * from "./resetConfig.js";
 export * from "./yaml.js";
+export * from "./json.js";
