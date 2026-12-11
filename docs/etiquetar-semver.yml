@@ -1,6 +1,6 @@
 # Configuration for @etiquetar/etiquetar-semver.
-# In code: loadConfig(config.version) is optional; the get* accessors fall back
-# to the built-in default when nothing was loaded.
+# In code: loadConfig(config.version) is optional; readVersion(string) and the
+# get* accessors fall back to the built-in default when nothing was loaded.
 
 version:
     # Base format, used to read and write the core version.
