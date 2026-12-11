@@ -1,0 +1,32 @@
+# Configuration for @etiquetar/etiquetar-semver.
+# In code: loadConfig(config.version), then read it with getConfig() and friends.
+
+version:
+    # Base format, used to read and write the core version.
+    # Must contain {major}, {minor} and {patch} once each, joined by literal
+    # text (no letters or numbers; "_" is allowed).
+    # Its result becomes {version} below. Fallback: "{major}.{minor}.{patch}".
+    format: "{major}.{minor}.{patch}"
+
+    # Optional named formats. No fallback: absent when not defined.
+    # Variables: {version}, {major}, {minor}, {patch}, {code}.
+    # They are output only and define no new variables.
+    # "release" is for stable versions; the rest are prerelease channels.
+    # Reading "1.2.3" yields only { major: 1, minor: 2, patch: 3 }:
+    # `format` and `code` are absent when no named format is used.
+    # Reading "1.2.3-alpha.4" matches "alpha" and yields:
+    # { major: 1, minor: 2, patch: 3, format: "alpha", code: 4 }.
+    formats:
+        release: "v{version}"
+        alpha: "{version}-alpha.{code}"
+        beta: "{version}-beta.{code}"
+        rc: "{version}-rc.{code}"
+        nightly: "{version}-nightly.{code}"
+
+    # Optional. When absent, show exactly what `format` asks for.
+    # A hidden component loses its value and the separator before it.
+    # - patch: 1.2.0 -> 1.2
+    # - minor: 1.0.0 -> 1
+    hide: minor
+
+# {code} starts at 1; re-tagging continues the code already in the version.

@@ -1,0 +1,71 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+    getConfig,
+    getFormat,
+    getFormats,
+    getHide,
+    getVisibleParts,
+    loadConfig,
+    resetConfig,
+} from "./index.js";
+
+const rawConfig = {
+    format: "{major}.{minor}.{patch}",
+    formats: { alpha: "{version}-alpha.{code}" },
+    hide: "patch",
+};
+
+describe("loadConfig and the accessors", () => {
+    beforeEach(() => resetConfig());
+
+    it("applies defaults and splits format when no input is given", () => {
+        const config = loadConfig();
+
+        expect(config.format).toEqual({
+            parts: [
+                { tag: "major", separator: "" },
+                { tag: "minor", separator: "." },
+                { tag: "patch", separator: "." },
+            ],
+            suffix: "",
+        });
+        expect(config.formats).toBeUndefined();
+        expect(config.hide).toBeUndefined();
+    });
+
+    it("stores the value it returns and exposes it through accessors", () => {
+        const config = loadConfig(rawConfig);
+
+        expect(getConfig()).toBe(config);
+        expect(getFormat()).toBe(config.format);
+        expect(getFormats()).toEqual(rawConfig.formats);
+        expect(getHide()).toBe("patch");
+    });
+
+    it("removes a hidden tag together with its separator", () => {
+        loadConfig(rawConfig);
+
+        expect(getVisibleParts()).toEqual([
+            { tag: "major", separator: "" },
+            { tag: "minor", separator: "." },
+        ]);
+    });
+
+    it("keeps all parts when hide is absent", () => {
+        loadConfig();
+
+        expect(getVisibleParts()).toHaveLength(3);
+    });
+
+    it("throws before loading and after a reset", () => {
+        expect(() => getConfig()).toThrow("Call loadConfig() first");
+
+        loadConfig();
+        resetConfig();
+        expect(() => getHide()).toThrow("Call loadConfig() first");
+    });
+
+    it("rejects invalid input", () => {
+        expect(() => loadConfig({ format: "{major}{minor}.{patch}" })).toThrow();
+    });
+});
