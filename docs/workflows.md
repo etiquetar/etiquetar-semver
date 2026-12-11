@@ -1,21 +1,45 @@
 # Workflows
 
-## Auto-fix and checks
+## Quality and publish
 
-`.github/workflows/autofix.yml` runs on every branch push. `npm run standardize`
-applies Biome's format, lint and import fixes; then typecheck, lint and tests
-verify the result. If any tracked file changed, the workflow commits it as
-`chore: apply automated fixes [skip ci]`. The `[skip ci]` marker stops the
-commit from triggering the workflow again.
+`.github/workflows/publish.yml` is the only workflow. It runs on pushes to the
+default branch (`main`) and on `workflow_dispatch`, using a single job so that
+dependencies are installed once with `npm ci` and each check runs once:
 
-## Release
+`npm ci` → `npm run format` → `npm run lint` → `npm run typecheck` → `npm test`
+→ `npm run build` → `npm run publint` → `npm pack --dry-run`.
 
-`.github/workflows/release.yaml` runs when a tag such as `v0.2.0` is pushed.
-It checks that the tag matches the version in `package.json`, publishes to npm
-with provenance via trusted publishing (no npm token in the repository), and
-creates a GitHub release with generated notes. `npm publish` runs the script
-`prepublishOnly`, which already does typecheck, tests, Biome checks, build and
-`publint`. The version must not already exist on npm.
+`attw` is intentionally not part of the gate: the project is ESM-only and the
+current check reports CommonJS-only incompatibilities. Run `npm run attw`
+manually when needed.
+
+### Formatting commits
+
+The default branch is protected by a ruleset that requires a Pull Request,
+squash merges, linear history, no force pushes and no deletions, with no bypass
+actors. Direct commits from Actions are therefore not possible. When `npm run
+format` changes tracked files, the workflow stages only those paths, commits
+them as `github-actions[bot]` with the message `style: apply automated
+formatting` on a unique `ci/auto-format-*` branch and opens a PR against the
+checked-out branch. Merge
+that PR with squash to incorporate the formatting. The workflow only triggers on
+pushes to `main` and on manual runs, so the side-branch push cannot create a loop.
+If formatting makes no changes, no commit or PR is created.
+
+### Publishing
+
+After all checks, the workflow reads `name` and `version` from `package.json`
+and queries `npm view <name>@<version> version`. It publishes only when that
+exact version is missing; any lookup failure other than `E404` stops the run.
+The dist-tag is `latest` for stable versions and the prerelease channel (`alpha`,
+`beta`, `rc`, `nightly`, ...) for prereleases; a prerelease without an
+identifiable channel fails instead of being published as `latest`.
+
+Publishing uses `npm publish --provenance --access public --ignore-scripts --tag
+<tag>` with npm trusted publishing (OIDC). Node 22 ships npm 10, so npm 11 is used
+just for the publish command. No npm token is stored in the repository. All
+checks and the build already ran explicitly; `--ignore-scripts` prevents lifecycle
+scripts from repeating them.
 
 ### When to release
 
@@ -28,13 +52,16 @@ every commit. Pick the bump from what changed:
 
 ### How to release
 
-1. In a PR, bump the version without creating a git tag:
+1. In a PR, bump the version without creating a tag:
    `npm version patch|minor|major --no-git-tag-version`, then commit the result.
-2. Merge the PR into `main` and pull it locally.
-3. Tag the merge commit and push the tag:
-   `git tag -a vX.Y.Z -m "vX.Y.Z"` then `git push origin vX.Y.Z`.
-4. The workflow publishes the npm package and creates the GitHub release.
+2. Merge the PR into `main` (squash is required by the ruleset).
+3. The workflow verifies quality, proposes formatting when needed and publishes
+   the new version automatically. If the version already exists on npm, it skips
+   publication.
 
-`package.json` must hold the same version as the tag. The npm trusted publisher
-must be configured for the `etiquetar/etiquetar-semver` repository and the
-`release.yaml` workflow file.
+The npm trusted publisher must be configured for the
+`etiquetar/etiquetar-semver` repository and the `publish.yml` workflow file; the
+old `release.yaml` publisher entry is no longer used. `package.json` declares the
+matching `repository.url`, which npm requires for OIDC publishing, and must allow
+the `npm publish` action for that trusted publisher. Provenance is generated
+automatically by npm for OIDC publishes from a public repository.

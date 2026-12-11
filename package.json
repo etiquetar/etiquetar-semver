@@ -2,6 +2,10 @@
     "name": "@etiquetar/etiquetar-semver",
     "version": "0.1.0",
     "description": "A configurable Semantic Versioning CLI tool.",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/etiquetar/etiquetar-semver.git"
+    },
     "type": "module",
     "main": "./dist/index.mjs",
     "types": "./dist/index.d.mts",
@@ -34,8 +38,7 @@
         "standardize": "biome check --write .",
         "check": "biome ci .",
         "publint": "publint",
-        "attw": "attw --pack",
-        "prepublishOnly": "npm run typecheck && npm test && npm run check && npm run build && npm run publint"
+        "attw": "attw --pack"
     },
     "license": "MIT",
     "devDependencies": {
