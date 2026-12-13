@@ -11,13 +11,13 @@ export interface VersionCandidate {
 /** All matchers, longest format first so the most specific one wins. */
 export function versionCandidates(config: VersionConfig): VersionCandidate[] {
     const named = Object.entries(config.formats ?? {}).sort((a, b) => b[1].length - a[1].length);
-    const found: VersionCandidate[] = [];
+    const candidates = new Map<string, VersionCandidate>();
 
     const add = (template: string, format?: string): void => {
-        if (found.some((candidate) => candidate.template === template)) {
+        if (candidates.has(template)) {
             return;
         }
-        found.push({ template, format, regex: templateMatcher(template) });
+        candidates.set(template, { template, format, regex: templateMatcher(template) });
     };
 
     for (const base of coreTemplates(config)) {
@@ -26,5 +26,5 @@ export function versionCandidates(config: VersionConfig): VersionCandidate[] {
             add(template.replaceAll("{version}", base), format);
         }
     }
-    return found;
+    return [...candidates.values()];
 }

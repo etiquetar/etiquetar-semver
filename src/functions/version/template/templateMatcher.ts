@@ -13,13 +13,14 @@ export function templateMatcher(template: string): RegExp {
         throw new Error(`invalid version template '${template}': ${info.message}`);
     }
 
+    const seen = new Set<string>();
     const body = info.placeholders.reduce((pattern, tag, index) => {
         if (!NUMBER_TAGS.includes(tag)) {
             throw new Error(`unknown tag '{${tag}}' in '${template}'`);
         }
         const separator = escapeRegExp(info.separators[index - 1] ?? "");
-        const capture =
-            info.placeholders.indexOf(tag) === index ? `(?<${tag}>\\d+)` : `\\k<${tag}>`;
+        const capture = seen.has(tag) ? `\\k<${tag}>` : `(?<${tag}>\\d+)`;
+        seen.add(tag);
         return pattern + separator + capture;
     }, escapeRegExp(info.prefix));
 
