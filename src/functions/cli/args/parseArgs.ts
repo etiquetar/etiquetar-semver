@@ -1,10 +1,11 @@
 import type { CliArgs } from "../../../types/cli/index.js";
-import { BASE_TAGS, type BaseTag } from "../../../types/config/index.js";
+import { BASE_TAGS, type BaseTag, HIDE_VALUES } from "../../../types/config/index.js";
 
-/** Parse `--config/-c`, one component flag and the version string. */
+/** Parse `--config/-c`, one component flag, optional `--hide` and the version. */
 export function parseArgs(argv: string[]): CliArgs {
     let config: string | undefined;
     let component: BaseTag | undefined;
+    let hide: CliArgs["hide"];
     let version: string | undefined;
 
     for (let index = 0; index < argv.length; index += 1) {
@@ -18,6 +19,19 @@ export function parseArgs(argv: string[]): CliArgs {
                 throw new Error(`${arg.split("=")[0]} requires a path`);
             }
             config = value;
+            continue;
+        }
+
+        if (arg === "--hide" || arg.startsWith("--hide=")) {
+            const value = arg.startsWith("--hide=") ? arg.slice("--hide=".length) : argv[++index];
+            const selected = value ? HIDE_VALUES.find((option) => option === value) : undefined;
+            if (!selected) {
+                throw new Error(`--hide requires one of ${HIDE_VALUES.join(", ")}`);
+            }
+            if (hide) {
+                throw new Error("only one --hide flag is allowed");
+            }
+            hide = selected;
             continue;
         }
 
@@ -44,5 +58,10 @@ export function parseArgs(argv: string[]): CliArgs {
     if (version === undefined) {
         throw new Error("expected a version string");
     }
-    return { component, version, ...(config ? { config } : {}) };
+    return {
+        component,
+        version,
+        ...(config ? { config } : {}),
+        ...(hide ? { hide } : {}),
+    };
 }

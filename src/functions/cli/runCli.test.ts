@@ -14,6 +14,21 @@ describe("runCli", () => {
         expect(runCli(["--patch", "1.2.3"])).toBe("1.2.4");
     });
 
+    it("hides only components that become zero", () => {
+        expect(runCli(["--major", "1.2.3", "--hide", "patch"])).toBe("2.0");
+        expect(runCli(["--major", "1.2.3", "--hide=minor"])).toBe("2");
+        expect(runCli(["--patch", "1.2.3", "--hide", "patch"])).toBe("1.2.4");
+    });
+
+    it("lets --hide override the config file", () => {
+        const directory = mkdtempSync(join(tmpdir(), "etiquetar-cli-"));
+        const path = join(directory, "config.yml");
+        writeFileSync(path, "version:\n    hide: minor\n");
+
+        expect(runCli(["-c", path, "--major", "1.2.3"])).toBe("2");
+        expect(runCli(["-c", path, "--major", "1.2.3", "--hide", "patch"])).toBe("2.0");
+    });
+
     it("uses an optional config file", () => {
         const directory = mkdtempSync(join(tmpdir(), "etiquetar-cli-"));
         const path = join(directory, "config.yml");
