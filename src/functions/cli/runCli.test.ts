@@ -14,9 +14,10 @@ describe("runCli", () => {
         expect(runCli(["--patch", "1.2.3"])).toBe("1.2.4");
     });
 
-    it("hides the selected component", () => {
-        expect(runCli(["--patch", "1.2.0", "--hide", "patch"])).toBe("1.2");
-        expect(runCli(["--minor", "1.2.0", "--hide=minor"])).toBe("1");
+    it("hides only components that become zero", () => {
+        expect(runCli(["--major", "1.2.3", "--hide", "patch"])).toBe("2.0");
+        expect(runCli(["--major", "1.2.3", "--hide=minor"])).toBe("2");
+        expect(runCli(["--patch", "1.2.3", "--hide", "patch"])).toBe("1.2.4");
     });
 
     it("lets --hide override the config file", () => {
@@ -24,8 +25,8 @@ describe("runCli", () => {
         const path = join(directory, "config.yml");
         writeFileSync(path, "version:\n    hide: minor\n");
 
-        expect(runCli(["-c", path, "--patch", "1.2.0"])).toBe("1");
-        expect(runCli(["-c", path, "--patch", "1.2.0", "--hide", "patch"])).toBe("1.2");
+        expect(runCli(["-c", path, "--major", "1.2.3"])).toBe("2");
+        expect(runCli(["-c", path, "--major", "1.2.3", "--hide", "patch"])).toBe("2.0");
     });
 
     it("uses an optional config file", () => {

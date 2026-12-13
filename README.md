@@ -47,13 +47,17 @@ etiquetar-semver --patch 1.2.3
 etiquetar-semver --config etiquetar.yml --major 1.2.3
 # 2.0.0
 
-etiquetar-semver --patch 1.2.0 --hide patch
-# 1.2
+etiquetar-semver --major 1.2.3 --hide patch
+# 2.0
+
+etiquetar-semver --major 1.2.3 --hide=minor
+# 2
 ```
 
 `--config=<path>` and `--hide=<patch|minor>` are accepted as well. The extension
 selects the config parser: `.yaml`/`.yml`, `.json` or `.toml`. `--hide` overrides
-the `version.hide` from the config file.
+the `version.hide` from the config file. Nothing is hidden when the selected
+component is non-zero: `--patch 1.2.3 --hide patch` prints `1.2.4`.
 
 The component must appear in `version.format`; otherwise the CLI reports that
 the flag is unavailable.
@@ -81,9 +85,10 @@ version:
 - `formats` — optional named output formats. They may use `{version}`,
   `{major}`, `{minor}`, `{patch}` and `{code}`; repeated `{code}` markers must
   agree when reading. The matching key becomes `version.format`.
-- `hide` — optional, `patch` or `minor`. It drops that component and every
-  less significant one, together with the separator before it: hidden `patch`
-  renders `1.2.0` as `1.2`, hidden `minor` as `1`.
+- `hide` — optional, `patch` or `minor`. When that component (and every less
+  significant one) is zero, it drops them together with their separators:
+  `patch` renders `1.2.0` as `1.2`, `minor` renders `1.0.0` as `1`. Non-zero
+  components are always rendered.
 
 Reading and rendering use the same configuration. A plain version such as
 `1.2.3` yields only the three numbers; `1.2.3-alpha.4` matched against the
