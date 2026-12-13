@@ -18,15 +18,13 @@ export function collectTemplateIssues(
         return undefined;
     }
 
-    for (const name of analysis.placeholders) {
-        if (!allowed.includes(name)) {
-            ctx.addIssue({
-                code: "custom",
-                message: `unknown placeholder '{${name}}'; allowed placeholders are ${allowed
-                    .map((tag) => `{${tag}}`)
-                    .join(", ")}`,
-            });
-        }
+    const allowedList = allowed.map((tag) => `{${tag}}`).join(", ");
+    const unknown = analysis.placeholders.filter((name) => !allowed.includes(name));
+    for (const name of unknown) {
+        ctx.addIssue({
+            code: "custom",
+            message: `unknown placeholder '{${name}}'; allowed placeholders are ${allowedList}`,
+        });
     }
 
     return {

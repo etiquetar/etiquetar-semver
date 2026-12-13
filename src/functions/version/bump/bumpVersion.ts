@@ -3,11 +3,9 @@ import type { Version } from "../../../types/version.js";
 
 /** Return a new version with the selected component incremented and later ones reset. */
 export function bumpVersion(version: Version, component: BaseTag): Version {
-    const bumped = { major: version.major, minor: version.minor, patch: version.patch };
-    bumped[component] += 1;
-
-    for (const tag of BASE_TAGS.slice(BASE_TAGS.indexOf(component) + 1)) {
-        bumped[tag] = 0;
-    }
-    return bumped;
+    const core = { major: version.major, minor: version.minor, patch: version.patch };
+    const incremented = { ...core, [component]: core[component] + 1 };
+    const later = BASE_TAGS.slice(BASE_TAGS.indexOf(component) + 1);
+    const reset = Object.fromEntries(later.map((tag) => [tag, 0]));
+    return { ...incremented, ...reset };
 }
