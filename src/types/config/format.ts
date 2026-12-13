@@ -69,25 +69,25 @@ const baseFormatInputSchema = z
             });
         }
 
-        const duplicated = BASE_TAGS.map((tag) => ({
-            tag,
-            count: info.placeholders.filter((name) => name === tag).length,
-        })).filter(({ count }) => count > 1);
-        for (const { tag, count } of duplicated) {
-            ctx.addIssue({
-                code: "custom",
-                message: `format must contain '{${tag}}' at most once, found ${count}`,
-            });
+        for (const tag of BASE_TAGS) {
+            const count = info.placeholders.filter((name) => name === tag).length;
+            if (count > 1) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: `format must contain '{${tag}}' at most once, found ${count}`,
+                });
+            }
         }
 
-        const invalidSeparators = info.separators.filter((separator) => !SEPARATOR.test(separator));
-        for (const separator of invalidSeparators) {
-            ctx.addIssue({
-                code: "custom",
-                message:
-                    `invalid separator '${separator}': separators between placeholders must be ` +
-                    `non-empty literal text with no letters or numbers`,
-            });
+        for (const separator of info.separators) {
+            if (!SEPARATOR.test(separator)) {
+                ctx.addIssue({
+                    code: "custom",
+                    message:
+                        `invalid separator '${separator}': separators between placeholders must be ` +
+                        `non-empty literal text with no letters or numbers`,
+                });
+            }
         }
     });
 
