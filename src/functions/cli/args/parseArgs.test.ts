@@ -16,8 +16,11 @@ describe("parseArgs", () => {
         expect(parseArgs(["--major", "1.2.3"])).toEqual({ component: "major", version: "1.2.3" });
     });
 
-    it("accepts --config=<path>", () => {
+    it("accepts --config=<path> but not -c=<path>", () => {
         expect(parseArgs(["--config=semver.toml", "--major", "1.2.3"]).config).toBe("semver.toml");
+        expect(() => parseArgs(["-c=semver.toml", "--major", "1.2.3"])).toThrow(
+            /unexpected argument/,
+        );
     });
 
     it("parses --hide and --hide=<value>", () => {

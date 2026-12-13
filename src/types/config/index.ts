@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { baseFormatSchema, formatNameSchema, namedFormatSchema } from "./format.js";
+import { baseFormatSchema, formatNameSchema, namedFormatSchema } from "./schema.js";
 import { HIDE_VALUES } from "./tags.js";
 
 export * from "./format.js";
+export * from "./schema.js";
 export * from "./tags.js";
 export * from "./template.js";
 

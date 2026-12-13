@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { resetConfig } from "../config/index.js";
+import { getHide, loadConfig, resetConfig } from "../config/index.js";
 import { runCli } from "./runCli.js";
 
 describe("runCli", () => {
@@ -35,6 +35,23 @@ describe("runCli", () => {
         writeFileSync(path, 'version:\n    format: "{major}.{minor}"\n');
 
         expect(runCli(["--config", path, "--major", "1.2"])).toBe("2.0");
+    });
+
+    it("does not leak configuration between consecutive runs", () => {
+        const directory = mkdtempSync(join(tmpdir(), "etiquetar-cli-"));
+        const path = join(directory, "config.yml");
+        writeFileSync(path, "version:\n    hide: minor\n");
+
+        expect(runCli(["-c", path, "--major", "1.2.3"])).toBe("2");
+        expect(getHide()).toBeUndefined();
+        expect(runCli(["--patch", "1.2.3"])).toBe("1.2.4");
+    });
+
+    it("restores configuration loaded before a run", () => {
+        loadConfig({ hide: "patch" });
+
+        expect(runCli(["--major", "1.2.3"])).toBe("2.0");
+        expect(getHide()).toBe("patch");
     });
 
     it("rejects a component that is not in the format", () => {
