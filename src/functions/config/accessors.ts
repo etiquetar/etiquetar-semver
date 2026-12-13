@@ -1,10 +1,12 @@
 import {
     type FormatPart,
+    type Hide,
     type ParsedFormat,
     type VersionConfig,
     visibleParts,
 } from "../../types/config/index.js";
 import { readConfig } from "./readConfig.js";
+import { setConfig } from "./store.js";
 
 /** The active configuration. Treat the result as read-only. */
 export function getConfig(): VersionConfig {
@@ -24,6 +26,11 @@ export function getFormats(): VersionConfig["formats"] {
 /** Which components the configuration hides, if any. */
 export function getHide(): VersionConfig["hide"] {
     return readConfig().hide;
+}
+
+/** Override `hide` on a copy of the active configuration. */
+export function setHide(hide: Hide): void {
+    setConfig({ ...getConfig(), hide });
 }
 
 /** Base format parts that will actually be rendered, with `hide` applied. */

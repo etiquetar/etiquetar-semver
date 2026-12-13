@@ -1,4 +1,4 @@
-import { formatTags, loadConfigFile } from "../config/index.js";
+import { formatTags, loadConfigFile, setHide } from "../config/index.js";
 import { bumpVersion, formatVersion, readVersion } from "../version/index.js";
 import { parseArgs } from "./args/index.js";
 
@@ -7,6 +7,9 @@ export function runCli(argv: string[]): string {
     const args = parseArgs(argv);
     if (args.config) {
         loadConfigFile(args.config);
+    }
+    if (args.hide) {
+        setHide(args.hide);
     }
 
     if (!formatTags().includes(args.component)) {
