@@ -1,4 +1,4 @@
-import type { VersionConfig } from "../../types/config/index.js";
+import type { VersionConfig } from "../../../types/config/index.js";
 import { coreTemplate } from "./coreTemplate.js";
 
 /** The full core first, then the shortened one when `hide` changes it. */

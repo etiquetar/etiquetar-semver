@@ -1,5 +1,5 @@
-import type { Version } from "../../types/version.js";
-import { readConfig } from "../config/index.js";
+import type { Version } from "../../../types/version.js";
+import { readConfig } from "../../config/index.js";
 import { versionCandidates } from "./versionCandidates.js";
 
 /**

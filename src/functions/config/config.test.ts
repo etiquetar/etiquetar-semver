@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+    formatTags,
     getConfig,
     getFormat,
     getFormats,
     getHide,
-    formatTags,
     getVisibleParts,
     loadConfig,
     resetConfig,

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getConfig, getFormats, getHide, loadTomlConfig, resetConfig } from "./index.js";
+import { getConfig, getFormats, getHide, resetConfig } from "../index.js";
+import { loadTomlConfig } from "./toml.js";
 
 const source = `
 [version]

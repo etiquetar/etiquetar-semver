@@ -1,7 +1,5 @@
-import type { BaseTag } from "../../types/config/index.js";
-import type { CliArgs } from "./cliArgs.js";
-
-const COMPONENTS = ["major", "minor", "patch"];
+import type { CliArgs } from "../../../types/cli/index.js";
+import { BASE_TAGS, type BaseTag } from "../../../types/config/index.js";
 
 /** Parse `--config/-c`, one component flag and the version string. */
 export function parseArgs(argv: string[]): CliArgs {
@@ -28,11 +26,12 @@ export function parseArgs(argv: string[]): CliArgs {
         }
 
         const flag = arg.startsWith("--") ? arg.slice(2) : undefined;
-        if (flag && COMPONENTS.includes(flag)) {
+        const selected = flag ? BASE_TAGS.find((tag) => tag === flag) : undefined;
+        if (selected) {
             if (component) {
                 throw new Error("only one component flag is allowed");
             }
-            component = flag as BaseTag;
+            component = selected;
             continue;
         }
 

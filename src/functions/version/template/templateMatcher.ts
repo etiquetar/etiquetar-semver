@@ -1,7 +1,7 @@
-import { analyzeTemplate } from "../../types/config/index.js";
-import { escapeRegExp } from "../utils/index.js";
+import { BASE_TAGS } from "../../../types/config/index.js";
+import { analyzeTemplate, escapeRegExp } from "../../utils/index.js";
 
-const NUMBER_TAGS = ["major", "minor", "patch", "code"];
+const NUMBER_TAGS: readonly string[] = [...BASE_TAGS, "code"];
 
 /**
  * Whole-string matcher for a version template. A repeated tag refers back to

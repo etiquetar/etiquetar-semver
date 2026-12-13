@@ -1,6 +1,6 @@
-import type { VersionConfig } from "../../types/config/index.js";
-import { coreTemplates } from "./coreTemplates.js";
-import { templateMatcher } from "./templateMatcher.js";
+import type { VersionConfig } from "../../../types/config/index.js";
+import { coreTemplates } from "../template/coreTemplates.js";
+import { templateMatcher } from "../template/templateMatcher.js";
 
 export interface VersionCandidate {
     template: string;

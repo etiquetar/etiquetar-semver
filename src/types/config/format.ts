@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { analyzeTemplate, collectTemplateIssues } from "../../functions/utils/template/index.js";
 import {
     BASE_TAGS,
     type BaseTag,
@@ -8,7 +9,6 @@ import {
     NAMED_FORMAT_TAGS,
     SEPARATOR,
 } from "./tags.js";
-import { analyzeTemplate, collectTemplateIssues } from "./template.js";
 
 /**
  * `format` arrives as a string but is stored as connected parts.

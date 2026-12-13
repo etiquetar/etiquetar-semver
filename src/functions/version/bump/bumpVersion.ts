@@ -1,5 +1,5 @@
-import type { BaseTag } from "../../types/config/index.js";
-import type { Version } from "../../types/version.js";
+import type { BaseTag } from "../../../types/config/index.js";
+import type { Version } from "../../../types/version.js";
 
 /** Return a new version with the selected component incremented. */
 export function bumpVersion(version: Version, component: BaseTag): Version {
