@@ -47,15 +47,10 @@ export function splitFormat(template: string): ParsedFormat {
     };
 }
 
-/** Parts that survive `hide`; "minor" hides both minor and patch. */
+/** Parts that survive `hide`, which drops its tag and every less significant one. */
 export function visibleParts(format: ParsedFormat, hide: Hide | undefined): FormatPart[] {
-    if (hide === "minor") {
-        return format.parts.filter((part) => part.tag !== "minor" && part.tag !== "patch");
-    }
-    if (hide === "patch") {
-        return format.parts.filter((part) => part.tag !== "patch");
-    }
-    return format.parts;
+    const hidden = hide ? BASE_TAGS.slice(BASE_TAGS.indexOf(hide)) : [];
+    return format.parts.filter((part) => !hidden.includes(part.tag));
 }
 
 const baseFormatInputSchema = z

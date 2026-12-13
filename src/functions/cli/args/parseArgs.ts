@@ -10,18 +10,14 @@ export function parseArgs(argv: string[]): CliArgs {
     for (let index = 0; index < argv.length; index += 1) {
         const arg = argv[index];
 
-        if (arg === "-c" || arg === "--config") {
-            config = argv[++index];
-            if (!config) {
-                throw new Error(`${arg} requires a path`);
+        if (arg === "-c" || arg === "--config" || arg.startsWith("--config=")) {
+            const value = arg.startsWith("--config=")
+                ? arg.slice("--config=".length)
+                : argv[++index];
+            if (!value) {
+                throw new Error(`${arg.split("=")[0]} requires a path`);
             }
-            continue;
-        }
-        if (arg.startsWith("--config=")) {
-            config = arg.slice("--config=".length);
-            if (!config) {
-                throw new Error("--config requires a path");
-            }
+            config = value;
             continue;
         }
 

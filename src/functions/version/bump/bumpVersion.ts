@@ -1,14 +1,13 @@
-import type { BaseTag } from "../../../types/config/index.js";
+import { BASE_TAGS, type BaseTag } from "../../../types/config/index.js";
 import type { Version } from "../../../types/version.js";
 
-/** Return a new version with the selected component incremented. */
+/** Return a new version with the selected component incremented and later ones reset. */
 export function bumpVersion(version: Version, component: BaseTag): Version {
-    switch (component) {
-        case "major":
-            return { major: version.major + 1, minor: 0, patch: 0 };
-        case "minor":
-            return { major: version.major, minor: version.minor + 1, patch: 0 };
-        case "patch":
-            return { major: version.major, minor: version.minor, patch: version.patch + 1 };
+    const bumped = { major: version.major, minor: version.minor, patch: version.patch };
+    bumped[component] += 1;
+
+    for (const tag of BASE_TAGS.slice(BASE_TAGS.indexOf(component) + 1)) {
+        bumped[tag] = 0;
     }
+    return bumped;
 }
