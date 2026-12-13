@@ -1,4 +1,5 @@
-import { type VersionConfig, visibleParts } from "../../types/config/index.js";
+import { type VersionConfig, visibleParts } from "../../../types/config/index.js";
+import { renderParts } from "../../utils/index.js";
 
 /**
  * The base `format` as a template: the value that `{version}` stands for.
@@ -6,6 +7,5 @@ import { type VersionConfig, visibleParts } from "../../types/config/index.js";
  */
 export function coreTemplate(config: VersionConfig, applyHide: boolean): string {
     const parts = applyHide ? visibleParts(config.format, config.hide) : config.format.parts;
-    const body = parts.reduce((text, part) => `${text}${part.separator}{${part.tag}}`, "");
-    return `${body}${config.format.suffix}`;
+    return renderParts(parts, config.format.suffix, (tag) => `{${tag}}`);
 }

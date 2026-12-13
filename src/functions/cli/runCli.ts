@@ -1,8 +1,6 @@
 import { formatTags, loadConfigFile } from "../config/index.js";
-import { bumpVersion } from "../version/bumpVersion.js";
-import { formatVersion } from "../version/formatVersion.js";
-import { readVersion } from "../version/index.js";
-import { parseArgs } from "./parseArgs.js";
+import { bumpVersion, formatVersion, readVersion } from "../version/index.js";
+import { parseArgs } from "./args/index.js";
 
 /** Run the CLI with the given arguments and return the formatted version. */
 export function runCli(argv: string[]): string {

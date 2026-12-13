@@ -1,7 +1,5 @@
-import type { BaseTag } from "../../types/config/index.js";
-import type { CliArgs } from "./cliArgs.js";
-
-const COMPONENTS = ["major", "minor", "patch"];
+import type { CliArgs } from "../../../types/cli/index.js";
+import { BASE_TAGS, type BaseTag } from "../../../types/config/index.js";
 
 /** Parse `--config/-c`, one component flag and the version string. */
 export function parseArgs(argv: string[]): CliArgs {
@@ -12,27 +10,24 @@ export function parseArgs(argv: string[]): CliArgs {
     for (let index = 0; index < argv.length; index += 1) {
         const arg = argv[index];
 
-        if (arg === "-c" || arg === "--config") {
-            config = argv[++index];
-            if (!config) {
-                throw new Error(`${arg} requires a path`);
+        if (arg === "-c" || arg === "--config" || arg.startsWith("--config=")) {
+            const value = arg.startsWith("--config=")
+                ? arg.slice("--config=".length)
+                : argv[++index];
+            if (!value) {
+                throw new Error(`${arg.split("=")[0]} requires a path`);
             }
-            continue;
-        }
-        if (arg.startsWith("--config=")) {
-            config = arg.slice("--config=".length);
-            if (!config) {
-                throw new Error("--config requires a path");
-            }
+            config = value;
             continue;
         }
 
         const flag = arg.startsWith("--") ? arg.slice(2) : undefined;
-        if (flag && COMPONENTS.includes(flag)) {
+        const selected = flag ? BASE_TAGS.find((tag) => tag === flag) : undefined;
+        if (selected) {
             if (component) {
                 throw new Error("only one component flag is allowed");
             }
-            component = flag as BaseTag;
+            component = selected;
             continue;
         }
 

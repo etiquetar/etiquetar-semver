@@ -1,5 +1,5 @@
-import type { Version } from "../../types/version.js";
-import { readConfig } from "../config/index.js";
+import type { Version } from "../../../types/version.js";
+import { readConfig } from "../../config/index.js";
 import { versionCandidates } from "./versionCandidates.js";
 
 /**
@@ -14,18 +14,13 @@ export function readVersion(input: string): Version {
             continue;
         }
 
-        const version: Version = {
+        return {
             major: Number(groups.major ?? 0),
             minor: Number(groups.minor ?? 0),
             patch: Number(groups.patch ?? 0),
+            ...(format ? { format } : {}),
+            ...(groups.code ? { code: Number(groups.code) } : {}),
         };
-        if (format) {
-            version.format = format;
-        }
-        if (groups.code) {
-            version.code = Number(groups.code);
-        }
-        return version;
     }
 
     throw new Error(`Cannot read version '${input}' with the current configuration`);

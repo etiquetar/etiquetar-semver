@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getConfig, getFormats, getHide, loadYamlConfig, resetConfig } from "./index.js";
+import { getConfig, getFormats, getHide, resetConfig } from "../index.js";
+import { loadYamlConfig } from "./yaml.js";
 
 const source = `
 version:

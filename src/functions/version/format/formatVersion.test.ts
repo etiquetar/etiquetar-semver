@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { loadConfig, resetConfig } from "../config/index.js";
+import { loadConfig, resetConfig } from "../../config/index.js";
 import { formatVersion } from "./formatVersion.js";
 
 describe("formatVersion", () => {

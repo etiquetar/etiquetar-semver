@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getConfig, getFormats, getHide, loadJsonConfig, resetConfig } from "./index.js";
+import { getConfig, getFormats, getHide, resetConfig } from "../index.js";
+import { loadJsonConfig } from "./json.js";
 
 const source = JSON.stringify({
     version: {
