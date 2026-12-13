@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { runCli } from "./functions/cli/index.js";
+import { runCli } from "@function/cli/index.js";
 
 try {
     console.log(runCli(process.argv.slice(2)));

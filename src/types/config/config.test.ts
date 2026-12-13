@@ -1,5 +1,5 @@
+import { analyzeTemplate } from "@function/utils/index.js";
 import { describe, expect, it } from "vitest";
-import { analyzeTemplate } from "../../functions/utils/index.js";
 import { DEFAULT_FORMAT, splitFormat, versionConfigSchema, visibleParts } from "./index.js";
 
 /** The `version` section of `docs/etiquetar-semver.yml` after YAML unwrapping. */

@@ -8,20 +8,21 @@ import { versionCandidates } from "./versionCandidates.js";
  * `format` and, when the template uses `{code}`, its code.
  */
 export function readVersion(input: string): Version {
-    for (const { format, regex } of versionCandidates(readConfig())) {
-        const groups = regex.exec(input)?.groups;
-        if (!groups) {
-            continue;
-        }
+    const match = versionCandidates(readConfig())
+        .map((candidate) => ({ candidate, groups: candidate.regex.exec(input)?.groups }))
+        .find(({ groups }) => groups !== undefined);
 
-        return {
-            major: Number(groups.major ?? 0),
-            minor: Number(groups.minor ?? 0),
-            patch: Number(groups.patch ?? 0),
-            ...(format ? { format } : {}),
-            ...(groups.code ? { code: Number(groups.code) } : {}),
-        };
+    if (!match?.groups) {
+        throw new Error(`Cannot read version '${input}' with the current configuration`);
     }
 
-    throw new Error(`Cannot read version '${input}' with the current configuration`);
+    const { format } = match.candidate;
+    const { groups } = match;
+    return {
+        major: Number(groups.major ?? 0),
+        minor: Number(groups.minor ?? 0),
+        patch: Number(groups.patch ?? 0),
+        ...(format ? { format } : {}),
+        ...(groups.code ? { code: Number(groups.code) } : {}),
+    };
 }

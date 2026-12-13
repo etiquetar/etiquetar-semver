@@ -1,5 +1,5 @@
+import { analyzeTemplate, collectTemplateIssues } from "@function/utils/template/index.js";
 import { z } from "zod";
-import { analyzeTemplate, collectTemplateIssues } from "../../functions/utils/template/index.js";
 import {
     BASE_TAGS,
     type BaseTag,
