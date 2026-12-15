@@ -90,6 +90,18 @@ describe("runCli", () => {
         ).toThrow(/only one version change/);
     });
 
+    it("prefers an explicit config over --config", () => {
+        const directory = mkdtempSync(join(tmpdir(), "etiquetar-cli-"));
+        const path = join(directory, "config.yml");
+        writeFileSync(path, 'version:\n    format: "{major}.{minor}.{patch}"\n');
+
+        expect(
+            runCli(["-c", path, "--major", "1.2"], {
+                config: parseConfig({ format: "{major}.{minor}" }),
+            }),
+        ).toBe("2.0");
+    });
+
     it("rejects a component that is not in the format", () => {
         const directory = mkdtempSync(join(tmpdir(), "etiquetar-cli-"));
         const path = join(directory, "config.yml");
