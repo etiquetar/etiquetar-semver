@@ -1,12 +1,6 @@
 import type { VersionConfig } from "../../../types/config/index.js";
 import { setConfig } from "../store.js";
-import { loadVersionSection } from "./loadVersionSection.js";
-
-/** Parse a JSON document into a validated config without changing global state. */
-export function parseJsonConfig(source: string): VersionConfig {
-    const content: unknown = JSON.parse(source);
-    return loadVersionSection(content, "JSON");
-}
+import { parseJsonConfig } from "./parse.js";
 
 /**
  * Parse a JSON document and load its `version` section as the active config.

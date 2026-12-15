@@ -1,7 +1,7 @@
-import { BASE_TAGS } from "../../../types/config/index.js";
+import { NAMED_FORMAT_TAGS } from "../../../types/config/index.js";
 import { analyzeTemplate, escapeRegExp } from "../../utils/index.js";
 
-const NUMBER_TAGS: readonly string[] = [...BASE_TAGS, "code"];
+const NUMBER_TAGS: readonly string[] = NAMED_FORMAT_TAGS.filter((tag) => tag !== "version");
 
 /**
  * Whole-string matcher for a version template. A repeated tag refers back to

@@ -12,7 +12,8 @@ export type VersionChange = { bump: BaseTag } | { format: string };
 /** Per-call overrides; the package config is never mutated. */
 export interface NextVersionOptions {
     config?: VersionConfig;
-    hide?: Hide;
+    /** `null` removes a `hide` from the config for this call. */
+    hide?: Hide | null;
 }
 
 /** Compute the next version string without touching global state. */
@@ -22,7 +23,12 @@ export function nextVersion(
     options: NextVersionOptions = {},
 ): string {
     const base = resolveConfig(options.config);
-    const config = options.hide ? { ...base, hide: options.hide } : base;
+    const config = { ...base };
+    if (options.hide === null) {
+        delete config.hide;
+    } else if (options.hide) {
+        config.hide = options.hide;
+    }
 
     if ("bump" in change) {
         return formatVersion(bumpVersion(readVersion(current, config), change.bump), config);

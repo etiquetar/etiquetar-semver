@@ -1,6 +1,7 @@
 import type { VersionConfig } from "../../../types/config/index.js";
 import type { Version } from "../../../types/version.js";
 import { resolveConfig } from "../../config/resolveConfig.js";
+import { unreadableVersionMessage } from "../errors/versionErrorMessage.js";
 import { versionCandidates } from "./versionCandidates.js";
 
 export type ReadVersionResult = { ok: true; version: Version } | { ok: false; reason: string };
@@ -27,5 +28,5 @@ export function tryReadVersion(input: string, config?: VersionConfig): ReadVersi
         return { ok: true, version };
     }
 
-    return { ok: false, reason: `Cannot read version '${input}' with the current configuration` };
+    return { ok: false, reason: unreadableVersionMessage(input) };
 }

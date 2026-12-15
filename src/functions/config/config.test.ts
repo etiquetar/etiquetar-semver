@@ -8,6 +8,7 @@ import {
     getVisibleParts,
     loadConfig,
     resetConfig,
+    setHide,
 } from "./index.js";
 
 const rawConfig = {
@@ -75,6 +76,21 @@ describe("loadConfig and the accessors", () => {
         loadConfig({ format: "{major}-{patch}!" });
 
         expect(formatTags()).toEqual(["major", "patch"]);
+    });
+
+    it("applies hide to a version when one is supplied", () => {
+        loadConfig(rawConfig);
+
+        expect(getVisibleParts()).toEqual([
+            { tag: "major", separator: "" },
+            { tag: "minor", separator: "." },
+        ]);
+        expect(getVisibleParts(undefined, { major: 1, minor: 2, patch: 3 })).toHaveLength(3);
+    });
+
+    it("overrides hide globally", () => {
+        setHide("minor");
+        expect(getHide()).toBe("minor");
     });
 
     it("rejects invalid input", () => {

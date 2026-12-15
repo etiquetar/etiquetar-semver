@@ -1,4 +1,6 @@
-import { analyzeTemplate, templateParts } from "@function/utils/template/index.js";
+import { hiddenTags } from "@function/config/hiddenTags.js";
+import { analyzeTemplate } from "@function/utils/template/index.js";
+import { templateParts } from "@function/utils/template/templateParts.js";
 import { BASE_TAGS, type BaseTag, type Hide } from "./tags.js";
 
 /**
@@ -30,16 +32,19 @@ export function splitFormat(template: string): ParsedFormat {
     }
 
     return {
-        parts: templateParts(analysis).map((part) => ({
-            ...part,
-            tag: part.tag as BaseTag,
-        })),
+        parts: templateParts(analysis).map((part) => {
+            const tag = BASE_TAGS.find((base) => base === part.tag);
+            if (!tag) {
+                throw new Error(`invalid base tag '{${part.tag}}' in format`);
+            }
+            return { tag, separator: part.separator };
+        }),
         suffix: analysis.suffix,
     };
 }
 
 /** Parts that survive `hide`, which drops its tag and every less significant one. */
 export function visibleParts(format: ParsedFormat, hide: Hide | undefined): FormatPart[] {
-    const hidden = hide ? BASE_TAGS.slice(BASE_TAGS.indexOf(hide)) : [];
+    const hidden = hiddenTags(hide);
     return format.parts.filter((part) => !hidden.includes(part.tag));
 }

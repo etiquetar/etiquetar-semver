@@ -39,20 +39,38 @@ export * from "./template.js";
  * matched against the named formats (whole string, most specific first) and
  * yields `{ major: 1, minor: 2, patch: 3, format: "algo", code: 4 }`. A plain
  * version such as "1.2.3" yields only `{ major, minor, patch }`: `format` and
- * `code` are optional (see `ParsedVersion`). On writing, `format` renders the
+ * `code` are optional (see `Version`). On writing, `format` renders the
  * core version as `{version}`; `{code}` starts
  * at 1 and increments from an existing code when re-tagging. Note that
  * `format` means the base template in the config but a key of `formats` in a
  * parsed version.
  */
 
-export const versionConfigSchema = z.strictObject({
-    /** Fallback is built in, so the parsed key is always present. */
-    format: baseFormatSchema,
-    /** No fallback: the key is absent when the user does not define it. */
-    formats: z.record(formatNameSchema, namedFormatSchema).optional(),
-    /** No fallback: absence means "show exactly what format asks for". */
-    hide: z.enum(HIDE_VALUES).optional(),
-});
+export const versionConfigSchema = z
+    .strictObject({
+        /** Fallback is built in, so the parsed key is always present. */
+        format: baseFormatSchema,
+        /** No fallback: the key is absent when the user does not define it. */
+        formats: z.record(formatNameSchema, namedFormatSchema).optional(),
+        /** No fallback: absence means "show exactly what format asks for". */
+        hide: z.enum(HIDE_VALUES).optional(),
+    })
+    .superRefine((config, ctx) => {
+        if (!config.format || !Array.isArray(config.format.parts)) {
+            return;
+        }
+        const base =
+            config.format.parts.map((part) => `${part.separator}{${part.tag}}`).join("") +
+            config.format.suffix;
+
+        for (const [name, template] of Object.entries(config.formats ?? {})) {
+            if (template.replaceAll("{version}", base) === base) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: `format '${name}' expands to the base format and cannot be read back`,
+                });
+            }
+        }
+    });
 
 export type VersionConfig = z.infer<typeof versionConfigSchema>;

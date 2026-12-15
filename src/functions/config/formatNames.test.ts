@@ -19,7 +19,7 @@ describe("formatNames and hasFormat", () => {
     });
 
     it("uses the active config when none is supplied", () => {
-        loadConfig({ formats: { alpha: "{version}" } });
+        loadConfig({ formats: { alpha: "a{version}" } });
         expect(formatNames()).toEqual(["alpha"]);
         expect(hasFormat("alpha")).toBe(true);
     });

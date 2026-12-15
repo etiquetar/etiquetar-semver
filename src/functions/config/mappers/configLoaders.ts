@@ -1,8 +1,6 @@
 import type { VersionConfig } from "../../../types/config/index.js";
 import { setConfig } from "../store.js";
-import { parseJsonConfig } from "./json.js";
-import { parseTomlConfig } from "./toml.js";
-import { parseYamlConfig } from "./yaml.js";
+import { parseJsonConfig, parseTomlConfig, parseYamlConfig } from "./parse.js";
 
 /** Pure parsers keyed by the file extension they accept. */
 export const CONFIG_PARSERS: Record<string, (source: string) => VersionConfig> = {
@@ -12,7 +10,7 @@ export const CONFIG_PARSERS: Record<string, (source: string) => VersionConfig> =
     ".toml": parseTomlConfig,
 };
 
-/** Loading is parsing plus making the result the active config. */
+/** Loading is parsing plus making the result the active config. Kept for compatibility. */
 export const CONFIG_LOADERS: Record<string, (source: string) => VersionConfig> = Object.fromEntries(
     Object.entries(CONFIG_PARSERS).map(([extension, parse]) => [
         extension,

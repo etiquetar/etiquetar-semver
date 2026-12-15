@@ -1,10 +1,10 @@
 import type { VersionConfig } from "../../../types/config/index.js";
 import type { Version } from "../../../types/version.js";
-import { formatNames, hasFormat } from "../../config/index.js";
 import { resolveConfig } from "../../config/resolveConfig.js";
-import { analyzeTemplate, renderParts, templateParts } from "../../utils/index.js";
-import { UnknownFormatError } from "../errors/index.js";
+import { analyzeTemplate, renderParts } from "../../utils/index.js";
+import { templateParts } from "../../utils/template/templateParts.js";
 import { formatVersion } from "./formatVersion.js";
+import { getNamedFormat } from "./getNamedFormat.js";
 
 function renderNamedTemplate(template: string, version: Version, config: VersionConfig): string {
     const info = analyzeTemplate(template);
@@ -31,11 +31,7 @@ function renderNamedTemplate(template: string, version: Version, config: Version
 /** Render a version through a configured named format. */
 export function formatNamedVersion(version: Version, name: string, config?: VersionConfig): string {
     const resolved = resolveConfig(config);
-    const template = resolved.formats?.[name];
-    if (!hasFormat(name, resolved) || template === undefined) {
-        throw new UnknownFormatError(name, formatNames(resolved));
-    }
-    return renderNamedTemplate(template, version, resolved);
+    return renderNamedTemplate(getNamedFormat(name, resolved), version, resolved);
 }
 
 /** Render a parsed version using the named format it carries. */

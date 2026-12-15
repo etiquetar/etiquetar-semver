@@ -61,6 +61,14 @@ jobs:
             - name: Inspect package contents
               run: npm pack --dry-run
 
+            - name: Validate publish manifest
+              run: |
+                  set -euo pipefail
+                  tmp="$(mktemp -d)"
+                  cp package.json "$tmp/package.json"
+                  (cd "$tmp" && npm pkg fix >/dev/null 2>&1)
+                  diff -u package.json "$tmp/package.json"
+
             - name: Commit formatting changes to the open PR
               if: github.event_name == 'pull_request'
               env:
