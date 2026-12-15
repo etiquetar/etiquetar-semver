@@ -80,7 +80,7 @@ describe("runCli", () => {
     });
 
     it("rejects an unknown named format and ambiguous changes", () => {
-        const config = { formats: { alpha: "{version}" } };
+        const config = { formats: { alpha: "a{version}" } };
 
         expect(() =>
             runCli(["--format", "missing", "1.2.3"], { config: parseConfig(config) }),

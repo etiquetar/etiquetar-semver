@@ -1,5 +1,9 @@
 import type { Version } from "../../../types/version.js";
 
+function isCount(value: unknown): boolean {
+    return typeof value === "number" && Number.isInteger(value);
+}
+
 /** Narrow an unknown value to a parsed version. */
 export function isVersion(value: unknown): value is Version {
     if (typeof value !== "object" || value === null) {
@@ -8,10 +12,10 @@ export function isVersion(value: unknown): value is Version {
 
     const candidate = value as Record<string, unknown>;
     return (
-        typeof candidate.major === "number" &&
-        typeof candidate.minor === "number" &&
-        typeof candidate.patch === "number" &&
+        isCount(candidate.major) &&
+        isCount(candidate.minor) &&
+        isCount(candidate.patch) &&
         (candidate.format === undefined || typeof candidate.format === "string") &&
-        (candidate.code === undefined || typeof candidate.code === "number")
+        (candidate.code === undefined || isCount(candidate.code))
     );
 }

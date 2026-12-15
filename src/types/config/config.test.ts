@@ -69,6 +69,19 @@ describe("versionConfigSchema", () => {
         }
     });
 
+    it("rejects invalid tags when splitFormat is called directly", () => {
+        expect(() => splitFormat("{version}")).toThrow(/invalid base tag/);
+    });
+
+    it("rejects a named format that expands to the base format", () => {
+        const result = versionConfigSchema.safeParse({ formats: { custom: "{version}" } });
+
+        expect(result.success).toBe(false);
+        if (!result.success) {
+            expect(messages(result.error.issues)).toContain("cannot be read back");
+        }
+    });
+
     it("rejects placeholders that the base format cannot use", () => {
         for (const format of ["v{version}", "{major}.{minor}.{patch}.{code}"]) {
             expect(versionConfigSchema.safeParse({ format }).success).toBe(false);

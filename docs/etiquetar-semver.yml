@@ -1,7 +1,9 @@
 # Configuration for @etiquetar/etiquetar-semver.
-# CLI: etiquetar --config/-c <path> --major|--minor|--patch <version>
-# In code: loadYamlConfig(source) parses this file and sends `version` to
-# loadConfig(); loadJsonConfig and loadTomlConfig do the same for JSON and TOML.
+# CLI: etiquetar-semver --config/-c <path> --major|--minor|--patch <version>
+# In code: loadYamlConfig(source) parses this file, validates the `version`
+# section with parseConfig() and makes it active; loadJsonConfig and
+# loadTomlConfig do the same for JSON and TOML. readConfigFile(path) parses
+# without changing global state.
 # loadConfig() is optional; readVersion(string) and the get* accessors fall back
 # to the built-in default when nothing was loaded.
 

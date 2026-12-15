@@ -7,7 +7,8 @@ Runs on every pull request update (`opened`, `synchronize`, `reopened`) and on
 runs each check once:
 
 `npm ci` → `npm run format` → `npm run lint` → `npm run typecheck` → `npm test`
-→ `npm run build` → `npm run publint` → `npm pack --dry-run`.
+→ `npm run build` → `npm run publint` → `npm pack --dry-run` →
+`npm pkg fix` on a copy of `package.json` (the manifest must need no correction).
 
 `attw` is intentionally not part of the gate: the project is ESM-only and the
 current check reports CommonJS-only incompatibilities. Run `npm run attw`

@@ -5,10 +5,12 @@ import {
     type VersionConfig,
     visibleParts,
 } from "../../types/config/index.js";
+import type { Version } from "../../types/version.js";
+import { readableParts } from "../version/format/readableParts.js";
 import { resolveConfig } from "./resolveConfig.js";
 import { setConfig } from "./store.js";
 
-/** The active configuration, or the one supplied by the caller. */
+/** Return the explicit config when supplied, otherwise the active/global one. */
 export function getConfig(config?: VersionConfig): VersionConfig {
     return resolveConfig(config);
 }
@@ -28,13 +30,16 @@ export function getHide(config?: VersionConfig): VersionConfig["hide"] {
     return resolveConfig(config).hide;
 }
 
-/** Override `hide` on a copy of the active configuration. */
+/** Override `hide` globally; prefer passing an explicit config per call. */
 export function setHide(hide: Hide): void {
     setConfig({ ...getConfig(), hide });
 }
 
-/** Base format parts that will actually be rendered, with `hide` applied. */
-export function getVisibleParts(config?: VersionConfig): FormatPart[] {
+/** Parts left by the configured `hide`, for reading templates or for a given version. */
+export function getVisibleParts(config?: VersionConfig, version?: Version): FormatPart[] {
     const resolved = resolveConfig(config);
+    if (version) {
+        return readableParts(resolved.format, resolved.hide, version);
+    }
     return visibleParts(resolved.format, resolved.hide);
 }

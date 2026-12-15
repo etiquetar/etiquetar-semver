@@ -30,6 +30,21 @@ describe("nextVersion", () => {
         expect(getHide()).toBe("minor");
     });
 
+    it("clears a configured hide with null", () => {
+        const hidden = parseConfig({ ...config, hide: "patch" });
+
+        expect(nextVersion("1.2.3", { bump: "major" }, { config: hidden })).toBe("2.0");
+        expect(nextVersion("1.2.3", { bump: "major" }, { config: hidden, hide: null })).toBe(
+            "2.0.0",
+        );
+    });
+
+    it("promotes a prerelease to the stable core on bump", () => {
+        expect(
+            nextVersion("1.2.3-alpha.4", { bump: "patch" }, { config: parseConfig(config) }),
+        ).toBe("1.2.4");
+    });
+
     it("propagates input and format errors", () => {
         expect(() =>
             nextVersion("nope", { bump: "patch" }, { config: parseConfig(config) }),

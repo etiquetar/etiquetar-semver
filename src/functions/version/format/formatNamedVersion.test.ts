@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import type { VersionConfig } from "../../../types/config/index.js";
 import { loadConfig, parseConfig, resetConfig } from "../../config/index.js";
 import { UnknownFormatError } from "../errors/index.js";
 import { formatNamedVersion, renderVersion } from "./formatNamedVersion.js";
@@ -47,6 +48,18 @@ describe("formatNamedVersion", () => {
         } catch (error) {
             expect((error as Error).message).toContain("(none)");
         }
+    });
+
+    it("reports invalid templates and unknown tags defensively", () => {
+        const version = { major: 1, minor: 2, patch: 3 };
+        const broken = { ...parseConfig({}), formats: { broken: "x{y" } } as VersionConfig;
+        const odd = {
+            ...parseConfig({}),
+            formats: { odd: "{version}-{bogus}" },
+        } as VersionConfig;
+
+        expect(() => formatNamedVersion(version, "broken", broken)).toThrow(/invalid named format/);
+        expect(() => formatNamedVersion(version, "odd", odd)).toThrow(/unknown tag/);
     });
 
     it("renders the format carried by a parsed version", () => {

@@ -37,6 +37,10 @@ describe("parseArgs", () => {
     it("rejects missing, duplicated, unknown and ambiguous arguments", () => {
         expect(() => parseArgs(["--major"])).toThrow(/expected a version/);
         expect(() => parseArgs(["--config"])).toThrow(/requires a path/);
+        expect(() => parseArgs(["--config", "--major", "1.2.3"])).toThrow(/requires a path/);
+        expect(() => parseArgs(["-c", "a.yml", "--config", "b.yml", "1.2.3"])).toThrow(
+            /only one --config/,
+        );
         expect(() => parseArgs(["--major", "--minor", "1.2.3"])).toThrow(/only one component/);
         expect(() => parseArgs(["--hide", "--major", "1.2.3"])).toThrow(/requires one of/);
         expect(() => parseArgs(["--hide=minorx", "--major", "1.2.3"])).toThrow(/requires one of/);

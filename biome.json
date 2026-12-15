@@ -28,14 +28,6 @@
         }
     },
     "files": {
-        "includes": [
-            "**",
-            "!dist",
-            "!dist",
-            "!node_modules",
-            "!node_modules",
-            "!coverage",
-            "!coverage"
-        ]
+        "includes": ["**", "!dist", "!node_modules", "!coverage"]
     }
 }

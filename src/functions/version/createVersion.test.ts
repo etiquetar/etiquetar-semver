@@ -31,6 +31,11 @@ describe("createVersion", () => {
         expect(a.formatVersion(parsed)).toBe("1.2.3");
         expect(a.formatNamedVersion(parsed, "alpha")).toBe("1.2.3-alpha.4");
         expect(a.retagVersion(parsed, "alpha")).toMatchObject({ code: 5 });
+        expect(a.renderVersion(parsed)).toBe("1.2.3-alpha.4");
+        expect(a.tryReadVersion("1.2.3")).toEqual({
+            ok: true,
+            version: { major: 1, minor: 2, patch: 3 },
+        });
     });
 
     it("allows hide overrides per call", () => {

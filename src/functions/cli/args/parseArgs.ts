@@ -38,8 +38,11 @@ export function parseArgs(argv: string[]): CliArgs {
         const configOption = optionValue(arg, "-c", next) ?? optionValue(arg, "--config", next);
         if (configOption) {
             index += configOption.takesNext ? 1 : 0;
-            if (!configOption.value) {
+            if (!configOption.value || configOption.value.startsWith("-")) {
                 throw new Error(`${configOption.name} requires a path`);
+            }
+            if (config) {
+                throw new Error("only one --config flag is allowed");
             }
             config = configOption.value;
             continue;

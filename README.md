@@ -57,9 +57,12 @@ etiquetar-semver --major 1.2.3 --hide=minor
 etiquetar-semver --format alpha 1.2.3
 # 1.2.3-alpha.1
 
-etiquetar-semver v1.2.3
+etiquetar-semver 1.2.3
 # 1.2.3
 ```
+
+A prefixed input such as `v1.2.3` needs a named format that consumes it (for
+example `release: "v{version}"`); the built-in default does not match it.
 
 `--config=<path>`, `--hide=<patch|minor>` and `--format=<name>` are accepted as
 well. The extension selects the config parser: `.yaml`/`.yml`, `.json` or
@@ -131,8 +134,11 @@ dispatch by extension, or `loadJsonConfig`, `loadYamlConfig` and
 `loadTomlConfig` for a document string. `resetConfig()` returns to the default.
 
 The bump increments the chosen component and resets the less significant ones.
-`formatVersion` keeps only the base format; `hide` removes components at render
-time. `bumpVersion` does not mutate its input.
+It also drops the named format and code of a prerelease: bumping `1.2.3-alpha.4`
+with `patch` promotes it to the stable core `1.2.4`. Use a `format` change to
+create or advance a prerelease. `formatVersion` keeps only the base format;
+`hide` removes components at render time. `bumpVersion` does not mutate its
+input.
 
 For most callers, `nextVersion` is the recommended entry point: it reads, bumps
 or retags, and renders in one pure call, with optional per-call `config` and
@@ -149,6 +155,8 @@ const config = parseConfig({
 nextVersion("1.2.3", { bump: "patch" }, { config }); // "1.2.4"
 nextVersion("1.2.3", { format: "alpha" }, { config }); // "1.2.3-alpha.1"
 ```
+
+Pass `hide: null` in the options to remove a configured `hide` for one call.
 
 `formatNamedVersion` renders a named format, `retagVersion` applies the `{code}`
 rules (first tag starts at 1, re-tag increments, channel switch resets), and

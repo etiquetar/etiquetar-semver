@@ -18,6 +18,14 @@ describe("readConfigFile", () => {
         expect(getHide()).toBe("patch");
     });
 
+    it("reports a missing extension even in a dotted directory", () => {
+        const dotted = mkdtempSync(join(tmpdir(), "etiquetar.v2-dir-"));
+        const file = join(dotted, "config");
+        writeFileSync(file, "version: {}\n");
+
+        expect(() => readConfigFile(file)).toThrow(/has no extension/);
+    });
+
     it("keeps loadConfigFile as the global variant", () => {
         expect(loadConfigFile(path).hide).toBe("minor");
         expect(getHide()).toBe("minor");
