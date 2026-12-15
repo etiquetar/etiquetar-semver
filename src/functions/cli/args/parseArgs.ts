@@ -1,5 +1,10 @@
 import type { CliArgs } from "../../../types/cli/index.js";
-import { BASE_TAGS, type BaseTag, HIDE_VALUES } from "../../../types/config/index.js";
+import {
+    BASE_TAGS,
+    type BaseTag,
+    formatNameSchema,
+    HIDE_VALUES,
+} from "../../../types/config/index.js";
 
 interface OptionValue {
     name: string;
@@ -18,10 +23,11 @@ function optionValue(arg: string, name: string, next: string | undefined): Optio
     return undefined;
 }
 
-/** Parse `--config/-c`, one component flag, optional `--hide` and the version. */
+/** Parse config/hide/format options, an optional component flag and the version. */
 export function parseArgs(argv: string[]): CliArgs {
     let config: string | undefined;
     let component: BaseTag | undefined;
+    let format: string | undefined;
     let hide: CliArgs["hide"];
     let version: string | undefined;
 
@@ -36,6 +42,19 @@ export function parseArgs(argv: string[]): CliArgs {
                 throw new Error(`${configOption.name} requires a path`);
             }
             config = configOption.value;
+            continue;
+        }
+
+        const formatOption = optionValue(arg, "--format", next);
+        if (formatOption) {
+            index += formatOption.takesNext ? 1 : 0;
+            if (!formatOption.value || !formatNameSchema.safeParse(formatOption.value).success) {
+                throw new Error("--format requires a valid format name");
+            }
+            if (format) {
+                throw new Error("only one --format flag is allowed");
+            }
+            format = formatOption.value;
             continue;
         }
 
@@ -65,6 +84,9 @@ export function parseArgs(argv: string[]): CliArgs {
             continue;
         }
 
+        if (arg.startsWith("-")) {
+            throw new Error(`unexpected argument '${arg}'`);
+        }
         if (version === undefined) {
             version = arg;
             continue;
@@ -72,16 +94,17 @@ export function parseArgs(argv: string[]): CliArgs {
         throw new Error(`unexpected argument '${arg}'`);
     }
 
-    if (!component) {
-        throw new Error("expected one of --major, --minor or --patch");
+    if (component && format) {
+        throw new Error("only one version change is allowed");
     }
     if (version === undefined) {
         throw new Error("expected a version string");
     }
     return {
-        component,
         version,
         ...(config ? { config } : {}),
+        ...(component ? { component } : {}),
+        ...(format ? { format } : {}),
         ...(hide ? { hide } : {}),
     };
 }

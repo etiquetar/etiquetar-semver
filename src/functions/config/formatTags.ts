@@ -1,7 +1,7 @@
-import type { BaseTag } from "../../types/config/index.js";
-import { readConfig } from "./readConfig.js";
+import type { BaseTag, VersionConfig } from "../../types/config/index.js";
+import { resolveConfig } from "./resolveConfig.js";
 
 /** Base tags declared by `version.format`, in template order. */
-export function formatTags(): BaseTag[] {
-    return readConfig().format.parts.map((part) => part.tag);
+export function formatTags(config?: VersionConfig): BaseTag[] {
+    return resolveConfig(config).format.parts.map((part) => part.tag);
 }
