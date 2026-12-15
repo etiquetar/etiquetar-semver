@@ -157,11 +157,16 @@ nextVersion("1.2.3", { format: "alpha" }, { config }); // "1.2.3-alpha.1"
 ```
 
 Pass `hide: null` in the options to remove a configured `hide` for one call.
+`runCli(argv, { config })` exposes the same flow to CLI adapters; an explicit
+`config` in the options takes precedence over `--config` in `argv`.
 
 `formatNamedVersion` renders a named format, `retagVersion` applies the `{code}`
 rules (first tag starts at 1, re-tag increments, channel switch resets), and
 `tryReadVersion` returns a result instead of throwing. `UnreadableVersionError`
-and `UnknownFormatError` carry the input, format name and available names.
+and `UnknownFormatError` carry the input, format name and available names. The
+first is an **input error**: the string does not match any template in the
+config. The second is a **configuration error**: the requested named format is
+not defined. Consumers validating external input should treat them differently.
 `createVersion(config)` binds all of these to one config for hosts that want no
 global state at all.
 
