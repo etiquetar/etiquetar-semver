@@ -23,14 +23,18 @@ describe("parseArgs", () => {
         );
     });
 
-    it("parses --hide and --hide=<value>", () => {
+    it("parses --hide, --hide=<value> and --format", () => {
         expect(parseArgs(["--hide", "patch", "--major", "1.2.3"]).hide).toBe("patch");
         expect(parseArgs(["--hide=minor", "--major", "1.2.3"]).hide).toBe("minor");
-        expect(parseArgs(["--major", "1.2.3"]).hide).toBeUndefined();
+        expect(parseArgs(["--format", "alpha", "1.2.3"]).format).toBe("alpha");
+        expect(parseArgs(["--format=release", "1.2.3"]).format).toBe("release");
     });
 
-    it("rejects missing, duplicated or unknown arguments", () => {
-        expect(() => parseArgs(["1.2.3"])).toThrow(/one of --major/);
+    it("allows a version with no change flag", () => {
+        expect(parseArgs(["1.2.3"])).toEqual({ version: "1.2.3" });
+    });
+
+    it("rejects missing, duplicated, unknown and ambiguous arguments", () => {
         expect(() => parseArgs(["--major"])).toThrow(/expected a version/);
         expect(() => parseArgs(["--config"])).toThrow(/requires a path/);
         expect(() => parseArgs(["--major", "--minor", "1.2.3"])).toThrow(/only one component/);
@@ -39,6 +43,17 @@ describe("parseArgs", () => {
         expect(() => parseArgs(["--hide", "patch", "--hide", "minor", "--major", "1.2.3"])).toThrow(
             /only one --hide/,
         );
+        expect(() => parseArgs(["--format", "1bad", "1.2.3"])).toThrow(/valid format name/);
+        expect(() => parseArgs(["--format", "alpha", "--format", "beta", "1.2.3"])).toThrow(
+            /only one --format/,
+        );
+        expect(() => parseArgs(["--major", "--format=alpha", "1.2.3"])).toThrow(
+            /only one version change/,
+        );
+        expect(() => parseArgs(["--major", "--verbose", "1.2.3"])).toThrow(
+            /unexpected argument '--verbose'/,
+        );
+        expect(() => parseArgs(["--major", "-x", "1.2.3"])).toThrow(/unexpected argument '-x'/);
         expect(() => parseArgs(["--major", "1.2.3", "extra"])).toThrow(/unexpected argument/);
     });
 });

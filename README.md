@@ -34,10 +34,11 @@ npx @etiquetar/etiquetar-semver --patch 1.2.3
 ## CLI
 
 ```
-etiquetar-semver [--config <path>|-c <path>] [--hide patch|minor] --major|--minor|--patch <version>
+etiquetar-semver [--config <path>|-c <path>] [--hide patch|minor] [--major|--minor|--patch | --format <name>] <version>
 ```
 
-One component flag is required. The version is a positional argument. With no
+The version is a positional argument. Use one component flag or `--format` to
+change it; with neither, the version is read and rendered unchanged. With no
 configuration file, the built-in format `{major}.{minor}.{patch}` is used.
 
 ```sh
@@ -52,15 +53,20 @@ etiquetar-semver --major 1.2.3 --hide patch
 
 etiquetar-semver --major 1.2.3 --hide=minor
 # 2
+
+etiquetar-semver --format alpha 1.2.3
+# 1.2.3-alpha.1
+
+etiquetar-semver v1.2.3
+# 1.2.3
 ```
 
-`--config=<path>` and `--hide=<patch|minor>` are accepted as well. The extension
-selects the config parser: `.yaml`/`.yml`, `.json` or `.toml`. `--hide` overrides
-the `version.hide` from the config file. Nothing is hidden when the selected
-component is non-zero: `--patch 1.2.3 --hide patch` prints `1.2.4`.
-
-The component must appear in `version.format`; otherwise the CLI reports that
-the flag is unavailable.
+`--config=<path>`, `--hide=<patch|minor>` and `--format=<name>` are accepted as
+well. The extension selects the config parser: `.yaml`/`.yml`, `.json` or
+`.toml`. `--hide` overrides the `version.hide` from the config file. Nothing is
+hidden when the selected component is non-zero: `--patch 1.2.3 --hide patch`
+prints `1.2.4`. A component must appear in `version.format`; otherwise the CLI
+reports that the flag is unavailable.
 
 ## Configuration
 
@@ -125,17 +131,41 @@ dispatch by extension, or `loadJsonConfig`, `loadYamlConfig` and
 `loadTomlConfig` for a document string. `resetConfig()` returns to the default.
 
 The bump increments the chosen component and resets the less significant ones.
-The output keeps only the base format; `hide` removes components at render
+`formatVersion` keeps only the base format; `hide` removes components at render
 time. `bumpVersion` does not mutate its input.
+
+For most callers, `nextVersion` is the recommended entry point: it reads, bumps
+or retags, and renders in one pure call, with optional per-call `config` and
+`hide` overrides instead of global state.
+
+```ts
+import { nextVersion, parseConfig } from "@etiquetar/etiquetar-semver";
+
+const config = parseConfig({
+    format: "{major}.{minor}.{patch}",
+    formats: { alpha: "{version}-alpha.{code}" },
+});
+
+nextVersion("1.2.3", { bump: "patch" }, { config }); // "1.2.4"
+nextVersion("1.2.3", { format: "alpha" }, { config }); // "1.2.3-alpha.1"
+```
+
+`formatNamedVersion` renders a named format, `retagVersion` applies the `{code}`
+rules (first tag starts at 1, re-tag increments, channel switch resets), and
+`tryReadVersion` returns a result instead of throwing. `UnreadableVersionError`
+and `UnknownFormatError` carry the input, format name and available names.
+`createVersion(config)` binds all of these to one config for hosts that want no
+global state at all.
 
 ### Main exports
 
-| Area      | Functions                                                                                                                                                                                                                         |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Config    | `loadConfig`, `loadConfigFile`, `loadJsonConfig`, `loadYamlConfig`, `loadTomlConfig`, `getConfig`, `getFormat`, `getFormats`, `getHide`, `setHide`, `getVisibleParts`, `formatTags`, `defaultConfig`, `readConfig`, `resetConfig` |
-| Version   | `readVersion`, `bumpVersion`, `formatVersion`, `coreTemplate`, `coreTemplates`, `templateMatcher`, `versionCandidates`                                                                                                            |
-| Templates | `analyzeTemplate`, `collectTemplateIssues`, `splitFormat`, `visibleParts`                                                                                                                                                         |
-| Helpers   | `escapeRegExp`, `isRecord`, `renderParts`                                                                                                                                                                                         |
+| Area      | Functions                                                                                                                                                                                                                                                                                                       |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Config    | `loadConfig`, `parseConfig`, `loadConfigFile`, `readConfigFile`, `resolveConfig`, `loadJsonConfig`, `loadYamlConfig`, `loadTomlConfig`, `getConfig`, `getFormat`, `getFormats`, `getHide`, `setHide`, `getVisibleParts`, `formatTags`, `formatNames`, `hasFormat`, `defaultConfig`, `readConfig`, `resetConfig` |
+| Version   | `readVersion`, `tryReadVersion`, `isVersion`, `bumpVersion`, `retagVersion`, `formatVersion`, `formatNamedVersion`, `renderVersion`, `nextVersion`, `createVersion`, `coreTemplate`, `coreTemplates`, `templateMatcher`, `versionCandidates`                                                                    |
+| Templates | `analyzeTemplate`, `collectTemplateIssues`, `templateParts`, `splitFormat`, `visibleParts`                                                                                                                                                                                                                      |
+| Errors    | `UnreadableVersionError`, `UnknownFormatError`                                                                                                                                                                                                                                                                  |
+| Helpers   | `escapeRegExp`, `isRecord`, `renderParts`                                                                                                                                                                                                                                                                       |
 
 Types include `Version`, `VersionConfig`, `BaseTag`, `Hide`, `FormatPart`,
 `ParsedFormat`, `CliArgs`, `TemplateInfo` and `PlaceholderAnalysis`, along with

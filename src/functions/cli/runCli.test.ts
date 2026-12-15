@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { getHide, loadConfig, resetConfig } from "../config/index.js";
+import { getHide, loadConfig, parseConfig, resetConfig } from "../config/index.js";
 import { runCli } from "./runCli.js";
 
 describe("runCli", () => {
@@ -52,6 +52,42 @@ describe("runCli", () => {
 
         expect(runCli(["--major", "1.2.3"])).toBe("2.0");
         expect(getHide()).toBe("patch");
+    });
+
+    it("creates and advances a named format with --format", () => {
+        const config = {
+            format: "{major}.{minor}.{patch}",
+            formats: { release: "v{version}", alpha: "{version}-alpha.{code}" },
+        };
+
+        expect(runCli(["--format", "alpha", "1.2.3"], { config: parseConfig(config) })).toBe(
+            "1.2.3-alpha.1",
+        );
+        expect(runCli(["--format=release", "1.2.3"], { config: parseConfig(config) })).toBe(
+            "v1.2.3",
+        );
+    });
+
+    it("canonicalizes a version with no change flag", () => {
+        expect(
+            runCli(["v1.2.3"], {
+                config: parseConfig({
+                    format: "{major}.{minor}.{patch}",
+                    formats: { release: "v{version}" },
+                }),
+            }),
+        ).toBe("1.2.3");
+    });
+
+    it("rejects an unknown named format and ambiguous changes", () => {
+        const config = { formats: { alpha: "{version}" } };
+
+        expect(() =>
+            runCli(["--format", "missing", "1.2.3"], { config: parseConfig(config) }),
+        ).toThrow(/unknown format 'missing'/);
+        expect(() =>
+            runCli(["--major", "--format", "alpha", "1.2.3"], { config: parseConfig(config) }),
+        ).toThrow(/only one version change/);
     });
 
     it("rejects a component that is not in the format", () => {

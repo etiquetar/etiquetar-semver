@@ -1,4 +1,5 @@
-import { type VersionConfig, versionConfigSchema } from "../../types/config/index.js";
+import type { VersionConfig } from "../../types/config/index.js";
+import { parseConfig } from "./parseConfig.js";
 import { setConfig } from "./store.js";
 
 /**
@@ -8,7 +9,7 @@ import { setConfig } from "./store.js";
  * Calling this is optional: reads fall back to the built-in default.
  */
 export function loadConfig(input: unknown = {}): VersionConfig {
-    const config = versionConfigSchema.parse(input);
+    const config = parseConfig(input);
     setConfig(config);
     return config;
 }

@@ -1,4 +1,4 @@
-import { analyzeTemplate } from "@function/utils/template/index.js";
+import { analyzeTemplate, templateParts } from "@function/utils/template/index.js";
 import { BASE_TAGS, type BaseTag, type Hide } from "./tags.js";
 
 /**
@@ -30,10 +30,10 @@ export function splitFormat(template: string): ParsedFormat {
     }
 
     return {
-        parts: analysis.placeholders.map((tag, index) => {
-            const separator = index === 0 ? analysis.prefix : analysis.separators[index - 1];
-            return { tag: tag as BaseTag, separator: separator ?? "" };
-        }),
+        parts: templateParts(analysis).map((part) => ({
+            ...part,
+            tag: part.tag as BaseTag,
+        })),
         suffix: analysis.suffix,
     };
 }
