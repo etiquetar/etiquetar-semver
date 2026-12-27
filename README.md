@@ -5,6 +5,12 @@ library. It reads version strings, bumps a component and renders the result
 using a format you define — including optional named formats and hidden
 components.
 
+> **Deprecated:** `runCli` (re-exported from the package root) and the CLI
+> argument helpers are kept for backwards compatibility only. Library consumers
+> should use the `functions` API (`nextVersion`, `parseConfig`, `readVersion`,
+> `formatVersion`); `etiquetar` consumes this package through that API, never
+> through the CLI. `runCli` will be removed in a future major release.
+
 ## Requirements
 
 - Node.js 22 or newer
@@ -157,8 +163,9 @@ nextVersion("1.2.3", { format: "alpha" }, { config }); // "1.2.3-alpha.1"
 ```
 
 Pass `hide: null` in the options to remove a configured `hide` for one call.
-`runCli(argv, { config })` exposes the same flow to CLI adapters; an explicit
-`config` in the options takes precedence over `--config` in `argv`.
+`runCli(argv, { config })` exposes the same flow to CLI adapters (deprecated;
+use `nextVersion` instead); an explicit `config` in the options takes
+precedence over `--config` in `argv`.
 
 `formatNamedVersion` renders a named format, `retagVersion` applies the `{code}`
 rules (first tag starts at 1, re-tag increments, channel switch resets), and

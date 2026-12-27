@@ -8,7 +8,13 @@ export interface RunCliOptions {
     config?: VersionConfig;
 }
 
-/** Run the CLI with the given arguments and return the formatted version. */
+/**
+ * Run the CLI with the given arguments and return the formatted version.
+ *
+ * @deprecated Use the `functions` API (`nextVersion`, `parseConfig`,
+ * `readVersion`, `formatVersion`) instead. `runCli` remains exported for
+ * backwards compatibility and will be removed in a future major release.
+ */
 export function runCli(argv: string[], options: RunCliOptions = {}): string {
     const args = parseArgs(argv);
     const config = options.config ?? (args.config ? readConfigFile(args.config) : readConfig());
