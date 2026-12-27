@@ -34,6 +34,14 @@ when the last commit is already the bot's formatting commit. PRs from forks are
 skipped because the `GITHUB_TOKEN` is read-only there; contributors must format
 locally in that case.
 
+## Library vs CLI boundary
+
+`etiquetar` consumes `@etiquetar/etiquetar-semver` through its `functions` API
+(`nextVersion`, `parseConfig`, `readVersion`, `formatVersion`), never through
+`runCli` or the CLI binary. `runCli` remains exported from the package root for
+backwards compatibility but is deprecated and will be removed in a future major
+release. New integrations should call the `functions` API directly.
+
 ## Publish (`publish.yml`)
 
 Runs when a PR is **closed and merged** into the default branch (or manually on
