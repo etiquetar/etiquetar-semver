@@ -1,26 +1,19 @@
-# Configuration for @etiquetar/etiquetar-semver.
+# Example configuration for @etiquetar/etiquetar-semver.
 # CLI: etiquetar-semver --config/-c <path> --major|--minor|--patch <version>
-# In code: loadYamlConfig(source) parses this file, validates the `version`
-# section with parseConfig() and makes it active; loadJsonConfig and
-# loadTomlConfig do the same for JSON and TOML. readConfigFile(path) parses
-# without changing global state.
-# loadConfig() is optional; readVersion(string) and the get* accessors fall back
-# to the built-in default when nothing was loaded.
+# Library: readConfig(path) parses the `version` section and validates it;
+#          writeConfig(object) validates an in-memory config without I/O.
+# Without a path, readConfig() falls back to the built-in default.
 
 version:
     # Base format, used to read and write the core version.
-    # May contain any non-empty subset of {major}, {minor} and {patch}, each at
-    # most once, joined by literal text (no letters or numbers; "_" is allowed).
-    # Missing components are read as zero. formatTags() lists the present ones.
-    # Its result becomes {version} below. Fallback: "{major}.{minor}.{patch}".
+    # Non-empty subset of {major}, {minor}, {patch}, each at most once.
+    # Literal text (prefix, separators and suffix) must be punctuation only
+    # (no letters or numbers; "_" is allowed). Fallback: "{major}.{minor}.{patch}".
     format: "{major}.{minor}.{patch}"
 
-    # Optional named formats. No fallback: absent when not defined.
-    # Variables: {version}, {major}, {minor}, {patch}, {code}.
-    # They are output only and define no new variables.
-    # "release" is for stable versions; the rest are prerelease channels.
-    # Reading "1.2.3" yields only { major: 1, minor: 2, patch: 3 }:
-    # `format` and `code` are absent when no named format is used.
+    # Optional named output formats. Each must contain {version} exactly once.
+    # Other allowed placeholders: {major}, {minor}, {patch}, {code}.
+    # Reading "1.2.3" yields only { major: 1, minor: 2, patch: 3 }.
     # Reading "1.2.3-alpha.4" matches "alpha" and yields:
     # { major: 1, minor: 2, patch: 3, format: "alpha", code: 4 }.
     formats:
@@ -30,10 +23,11 @@ version:
         rc: "{version}-rc.{code}"
         nightly: "{version}-nightly.{code}"
 
-    # Optional. When absent, show exactly what `format` asks for.
-    # A hidden component loses its value and the separator before it.
+    # Optional: "patch" or "minor". Requires the hidden tags to be the last
+    # tags of `format` in canonical order. Hiding removes a tag together with
+    # its separator when the hidden components are zero.
     # - patch: 1.2.0 -> 1.2
     # - minor: 1.0.0 -> 1
     hide: minor
 
-# {code} starts at 1; re-tagging continues the code already in the version.
+# {code} starts at 1; re-tagging the same format increments it.
