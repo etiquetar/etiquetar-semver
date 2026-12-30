@@ -42,9 +42,10 @@ internal helpers are not exported from the package root.
 
 ## Publish (`publish.yml`)
 
-Runs when a PR is **closed and merged** into the default branch (or manually on
-`main`), only for the merged state. It deliberately does not repeat the quality
-checks: it checks out the merge commit, installs dependencies with `npm ci`,
+Runs when a commit lands on `main` (or manually on `main`). Using `push` rather
+than `pull_request: closed` guarantees the commit exists on the branch even
+when a PR is merged with administrator bypass. It deliberately does not repeat
+the quality checks: it checks out `main`, installs dependencies with `npm ci`,
 runs `npm run build` (needed because `dist/` is gitignored), then publishes.
 
 After reading `name` and `version` from `package.json`, it queries
