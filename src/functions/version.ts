@@ -1,10 +1,5 @@
 import type { BaseTag, Hide, VersionConfig } from "../types/config/index.js";
-import {
-    analyzeTemplate,
-    BASE_TAGS,
-    hiddenTags,
-    NAMED_FORMAT_TAGS,
-} from "../types/config/index.js";
+import { analyzeTemplate, BASE_TAGS, hiddenTags } from "../types/config/index.js";
 import type { Version } from "../types/version.js";
 import { UnknownFormatError, UnreadableVersionError } from "./errors.js";
 import { parseFormat, renderParts, templateMatcher } from "./template.js";
@@ -138,9 +133,6 @@ function formatNamedVersion(version: Version, name: string, config: VersionConfi
         separator: index === 0 ? info.prefix : (info.separators[index - 1] ?? ""),
     }));
     return renderParts(parts, info.suffix, (tag) => {
-        if (!NAMED_FORMAT_TAGS.includes(tag as (typeof NAMED_FORMAT_TAGS)[number])) {
-            throw new Error(`unknown tag '{${tag}}' in named format`);
-        }
         switch (tag) {
             case "version":
                 return formatVersion(version, config);
