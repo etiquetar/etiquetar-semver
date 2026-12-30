@@ -1,4 +1,3 @@
-export * from "./cli/index.js";
-export * from "./config/index.js";
-export * from "./utils/index.js";
-export * from "./version/index.js";
+export { readConfig, writeConfig } from "./config.js";
+export { UnknownFormatError, UnreadableVersionError } from "./errors.js";
+export { type NextVersionOptions, nextVersion, type VersionChange } from "./version.js";

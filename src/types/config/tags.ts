@@ -1,15 +1,15 @@
 /**
- * Shared vocabulary for the version configuration templates.
+ * Shared vocabulary for version configuration templates.
  *
  * A template is built from `{name}` markers and literal text. Marker
  * characters are reserved: `{` and `}` delimit a name, and `_` is legal
- * inside one. Everything else is literal text, used as a separator.
+ * inside one. Everything else is literal text.
  */
 
 /** Fallback for `version.format` when the user omits it. */
 export const DEFAULT_FORMAT = "{major}.{minor}.{patch}";
 
-/** Tags the base `format` must contain, each exactly once. */
+/** Tags the base `format` may contain, each at most once. */
 export const BASE_TAGS = ["major", "minor", "patch"] as const;
 export type BaseTag = (typeof BASE_TAGS)[number];
 
@@ -27,7 +27,7 @@ export const PLACEHOLDER_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 export const FORMAT_NAME = /^[A-Za-z][A-Za-z0-9_-]*$/;
 
 /**
- * Separators are literal text between adjacent markers: no letters and no
- * numbers, in any script. `_` is allowed, along with `.`, `-`, `:` and spaces.
+ * Literal text in a base format: no letters and no numbers, in any script.
+ * `_` is allowed, along with `.`, `-`, `:` and spaces.
  */
 export const SEPARATOR = /^[^\p{L}\p{N}]+$/u;

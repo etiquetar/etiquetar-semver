@@ -1,6 +1,6 @@
 /**
  * The useful part of one template scan. Produced by `analyzeTemplate` and
- * consumed by format validation and splitting.
+ * consumed by format validation and rendering.
  */
 export interface TemplateInfo {
     prefix: string;

@@ -50,9 +50,9 @@
 
 ## Good practices
 
-- Validate external input with the existing schemas and treat loaded config as
-  read-only. Reads work without `loadConfig()` by falling back to the built-in
-  default.
+- Validate external input with `writeConfig()` and treat the returned config as
+  read-only. `readConfig()` falls back to the built-in default when no path is
+  given; there is no global config state or implicit file discovery.
 - Use `npm ci` for reproducible installs. `format:check`, `lint`, `typecheck`,
   `test`, `build` and `publint` must pass before merging.
 - Do not commit generated output (`dist/`, `coverage/`) and do not repeat checks

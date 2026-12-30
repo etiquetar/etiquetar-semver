@@ -36,11 +36,10 @@ locally in that case.
 
 ## Library vs CLI boundary
 
-`etiquetar` consumes `@etiquetar/etiquetar-semver` through its `functions` API
-(`nextVersion`, `parseConfig`, `readVersion`, `formatVersion`), never through
-`runCli` or the CLI binary. `runCli` remains exported from the package root for
-backwards compatibility but is deprecated and will be removed in a future major
-release. New integrations should call the `functions` API directly.
+`etiquetar` consumes `@etiquetar/etiquetar-semver` through the package root API
+(`readConfig`, `writeConfig`, `nextVersion`), never through the CLI binary. The
+`etiquetar-semver` bin is kept for CI workflows; its argument parser and
+internal helpers are not exported from the package root.
 
 ## Publish (`publish.yml`)
 
