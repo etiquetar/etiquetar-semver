@@ -6,9 +6,10 @@ Runs on every pull request update (`opened`, `synchronize`, `reopened`) and on
 `workflow_dispatch`. A single job installs dependencies once with `npm ci` and
 runs each check once:
 
-`npm ci` → `npm run format` → `npm run lint` → `npm run typecheck` → `npm test`
-→ `npm run build` → `npm run publint` → `npm run attw` → `npm pack --dry-run` →
-`npm pkg fix` on a copy of `package.json` (the manifest must need no correction).
+`npm ci` → `npm run format` → `npm run check` → `npm run typecheck` →
+`npm test` → `npm run build` → `npm run publint` → `npm run attw` →
+`npm pack --dry-run` → `npm pkg fix` on a copy of `package.json` (the manifest
+must need no correction).
 
 `attw` ignores only the `cjs-resolves-to-esm` rule, which is expected for an
 ESM-only package.
