@@ -1,12 +1,14 @@
 name: Publish
 
-# Runs when a PR is merged into the default branch (or manually on main).
+# Runs when a commit lands on the default branch (or manually on main).
 # Only the build needed for packaging, the npm publish and the GitHub release
 # happen here; all quality checks live in quality.yml.
+# Triggered by `push` rather than `pull_request: closed` so the commit is
+# guaranteed to exist on main, including when a PR is merged with admin bypass.
 
 on:
-    pull_request:
-        types: [closed]
+    push:
+        branches: [main]
     workflow_dispatch:
 
 concurrency:
@@ -17,7 +19,7 @@ permissions: {}
 
 jobs:
     publish:
-        if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main')
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         runs-on: ubuntu-latest
         permissions:
             contents: write # create the git tag and GitHub release
@@ -25,8 +27,6 @@ jobs:
         steps:
             - name: Checkout
               uses: actions/checkout@v6
-              with:
-                  ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
 
             - name: Set up Node.js
               uses: actions/setup-node@v6
