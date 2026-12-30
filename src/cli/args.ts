@@ -53,7 +53,7 @@ function parseTokenArgs(argv: string[]): {
     const positionals: string[] = [];
     let componentFlags = 0;
     const options = {
-        config: { type: "string" as const, short: "c" },
+        config: { type: "string" as const },
         format: { type: "string" as const },
         hide: { type: "string" as const },
         major: { type: "boolean" as const },

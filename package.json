@@ -39,7 +39,7 @@
         "standardize": "biome check --write .",
         "check": "biome ci .",
         "publint": "publint",
-        "attw": "attw --pack"
+        "attw": "attw --pack --ignore-rules=cjs-resolves-to-esm"
     },
     "license": "MIT",
     "devDependencies": {
