@@ -3,19 +3,35 @@
 ## Quality (`quality.yml`)
 
 Runs on every pull request update (`opened`, `synchronize`, `reopened`) and on
-`workflow_dispatch`. A single read-only job installs dependencies once with
-`npm ci` and runs each check once:
+`workflow_dispatch`. A single job installs dependencies once with `npm ci` and
+runs each check once:
 
-`npm ci` → `npm run format:check` → `npm run lint` → `npm run typecheck` →
-`npm test` → `npm run build` → `npm run publint` → `npm run attw` →
-`npm pack --dry-run` → `npm pkg fix` on a copy of `package.json` (the manifest
-must need no correction).
-
-The job has no write permissions (`permissions: {}`). Formatting is checked,
-not auto-committed; contributors format locally with `npm run format`.
+`npm ci` → `npm run format` → `npm run lint` → `npm run typecheck` → `npm test`
+→ `npm run build` → `npm run publint` → `npm run attw` → `npm pack --dry-run` →
+`npm pkg fix` on a copy of `package.json` (the manifest must need no correction).
 
 `attw` ignores only the `cjs-resolves-to-esm` rule, which is expected for an
 ESM-only package.
+
+The workflow never publishes. Its only write permission is `contents: write`,
+used for the formatting commit.
+
+### Formatting commits
+
+The default branch is protected by a ruleset that requires a Pull Request,
+squash merges, linear history, no force pushes and no deletions, with no bypass
+actors, so nothing is pushed directly to `main`. When `npm run format` changes
+tracked files, the workflow stages only the paths touched by the format step,
+commits them as `github-actions[bot]` with the message `style: apply automated
+formatting` and pushes to the PR's own branch. The commit therefore lands in
+the **same PR**; no separate PR is created, no empty commit is made and no force
+push is used.
+
+The push triggers one more `synchronize` run. The formatter is idempotent, so
+that run finds no changes and stops. A defensive guard also skips committing
+when the last commit is already the bot's formatting commit. PRs from forks are
+skipped because the `GITHUB_TOKEN` is read-only there; contributors must format
+locally in that case.
 
 ## Library vs CLI boundary
 
